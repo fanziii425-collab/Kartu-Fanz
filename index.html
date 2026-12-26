@@ -1,0 +1,2277 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>KartuNusantara - 5 Game Kartu Offline All-in-One</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    * {
+      box-sizing: border-box;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background:
+        radial-gradient(circle at 50% 0%, rgba(16, 185, 129, 0.12) 0%, transparent 60%),
+        repeating-linear-gradient(90deg, #2c1a11 0px, #2c1a11 32px, #24150d 32px, #24150d 64px);
+      color: #f8fafc;
+      margin: 0;
+      padding: 0;
+      overflow-x: hidden;
+      min-height: 100vh;
+    }
+
+    /* Meja Kasino / Kartu Felt Texture */
+    .felt-table {
+      background-color: #0e4a36;
+      background-image:
+        radial-gradient(circle at center, rgba(255,255,255,0.07) 0%, rgba(0,0,0,0.45) 100%),
+        radial-gradient(rgba(255,255,255,0.06) 1px, transparent 0);
+      background-size: 100% 100%, 16px 16px;
+      border: 8px solid #3f2314;
+      box-shadow: inset 0 0 80px rgba(0,0,0,0.75), 0 18px 40px rgba(0,0,0,0.65);
+    }
+
+    /* Meja Kasino / Kartu Felt Texture */
+    .felt-table {
+      background-color: #114b38;
+      background-image: radial-gradient(rgba(255,255,255,0.06) 1px, transparent 0);
+      background-size: 16px 16px;
+      box-shadow: inset 0 0 80px rgba(0,0,0,0.7);
+    }
+
+    /* Animasi & Kartu */
+    .card-transition {
+      transition: transform 0.22s cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 0.22s ease;
+    }
+    .playable-card:hover, .playable-card:active {
+      transform: translateY(-14px) scale(1.04);
+      box-shadow: 0 12px 24px rgba(0, 0, 0, 0.5), 0 0 12px rgba(250, 204, 21, 0.6);
+      z-index: 30;
+    }
+    .selected-card {
+      transform: translateY(-18px) scale(1.05) !important;
+      box-shadow: 0 0 0 3px #facc15, 0 14px 25px rgba(0,0,0,0.6) !important;
+      z-index: 35 !important;
+    }
+
+    /* Custom Scrollbar untuk tangan kartu di HP */
+    .hand-scroll::-webkit-scrollbar {
+      height: 6px;
+    }
+    .hand-scroll::-webkit-scrollbar-track {
+      background: rgba(0, 0, 0, 0.2);
+      border-radius: 9999px;
+    }
+    .hand-scroll::-webkit-scrollbar-thumb {
+      background: rgba(255, 255, 255, 0.25);
+      border-radius: 9999px;
+    }
+
+    /* Ubin Mahjong 3D Effect */
+    .mahjong-tile {
+      background: linear-gradient(145deg, #ffffff 0%, #f1f5f9 85%, #cbd5e1 100%);
+      border-bottom: 5px solid #047857;
+      border-right: 4px solid #065f46;
+      border-top: 1px solid #ffffff;
+      border-left: 1px solid #e2e8f0;
+      box-shadow: 3px 5px 10px rgba(0,0,0,0.45);
+      transition: transform 0.15s ease, filter 0.15s ease;
+    }
+    .mahjong-tile.blocked {
+      filter: brightness(0.72) contrast(0.95);
+      cursor: not-allowed;
+    }
+    .mahjong-tile.free:hover {
+      transform: translateY(-3px) scale(1.03);
+      box-shadow: 4px 8px 15px rgba(0,0,0,0.6);
+    }
+    .mahjong-tile.selected {
+      background: linear-gradient(145deg, #fef08a 0%, #fde047 100%);
+      transform: translateY(-5px) scale(1.06);
+      box-shadow: 0 0 15px #facc15;
+    }
+    .mahjong-tile.hinted {
+      animation: pulseHint 1s infinite;
+    }
+    @keyframes pulseHint {
+      0%, 100% { box-shadow: 0 0 0 3px #38bdf8, 0 0 15px #38bdf8; }
+      50% { box-shadow: 0 0 0 6px #0284c7, 0 0 25px #38bdf8; }
+    }
+
+    /* Ubin Domino */
+    .domino-tile {
+      background: linear-gradient(135deg, #fffbeb 0%, #fef3c7 100%);
+      border: 2px solid #b45309;
+      box-shadow: 0 4px 8px rgba(0,0,0,0.4), inset 0 1px 0 #ffffff;
+    }
+    .pip {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background-color: #1e293b;
+    }
+    .pip.red {
+      background-color: #dc2626;
+    }
+    .pip-sm {
+      width: 4.5px;
+      height: 4.5px;
+      border-radius: 50%;
+      background-color: #1e293b;
+    }
+    .pip-sm.red {
+      background-color: #dc2626;
+    }
+
+    @keyframes popIn {
+      0% { transform: scale(0.8); opacity: 0; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    .animate-pop {
+      animation: popIn 0.25s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+  </style>
+</head>
+<body class="flex flex-col min-h-screen">
+
+  <!-- HEADER / TOP BAR -->
+  <header class="w-full bg-slate-950/85 backdrop-blur-md border-b border-emerald-800/60 px-3 sm:px-6 py-2.5 flex items-center justify-between sticky top-0 z-50">
+    <div class="flex items-center gap-2.5">
+      <button id="btn-home" onclick="App.goHome()" class="hidden items-center gap-1.5 bg-slate-800 hover:bg-slate-700 active:scale-95 text-slate-100 px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold border border-slate-700 transition">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10 19l-7-7m0 0l7-7m-7 7h18"/></svg>
+        <span>Lobi</span>
+      </button>
+      <div class="flex items-center gap-2">
+        <div class="w-8 h-8 rounded-xl bg-gradient-to-br from-amber-400 to-orange-600 flex items-center justify-center shadow-lg font-extrabold text-slate-950 text-base">♠</div>
+        <div>
+          <h1 id="header-title" class="text-sm sm:text-lg font-extrabold tracking-tight text-white leading-none">KartuNusantara</h1>
+          <span class="text-[10px] sm:text-xs text-emerald-400 font-semibold">100% Offline • Gratis • Lawan AI</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Statistik Chip & Skor Global -->
+    <div class="flex items-center gap-2 sm:gap-3">
+      <div class="flex items-center gap-1.5 bg-emerald-950/90 border border-emerald-700/70 px-2.5 sm:px-3.5 py-1.5 rounded-xl shadow-inner">
+        <span class="text-amber-400 text-sm sm:text-base">🪙</span>
+        <div>
+          <div class="text-[9px] uppercase tracking-wider text-emerald-300 font-bold leading-none">Chip & Poin</div>
+          <div id="global-chips" class="text-xs sm:text-sm font-extrabold text-amber-300 leading-tight">10.000</div>
+        </div>
+      </div>
+      <button onclick="SoundFX.toggle()" id="btn-sound" title="Suara Efek" class="p-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 transition">
+        🔊
+      </button>
+      <button onclick="App.showRules()" id="btn-rules" title="Cara Bermain" class="hidden p-2 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 border border-amber-500/50 text-amber-300 text-xs sm:text-sm font-bold transition">
+        ❓ Aturan
+      </button>
+    </div>
+  </header>
+
+  <!-- TOAST NOTIFICATION / MESSAGE BOX (Pengganti alert) -->
+  <div id="toast-container" class="fixed top-16 left-1/2 -translate-x-1/2 z-[100] flex flex-col items-center gap-2 pointer-events-none w-11/12 max-w-md"></div>
+
+  <!-- MAIN CONTAINER -->
+  <main id="app-main" class="flex-1 flex flex-col w-full max-w-6xl mx-auto p-3 sm:p-5">
+    
+    <!-- ==================== VIEW 1: LOBI UTAMA ==================== -->
+    <section id="view-lobby" class="flex-1 flex flex-col justify-between animate-pop">
+      <div>
+        <!-- Banner Sambutan -->
+        <div class="bg-gradient-to-r from-emerald-900/90 via-teal-900/90 to-slate-900/90 border border-emerald-700/60 rounded-2xl p-4 sm:p-6 mb-5 shadow-xl flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+          <div>
+            <span class="inline-block bg-amber-500/20 text-amber-300 border border-amber-400/30 text-xs font-bold px-2.5 py-0.5 rounded-full mb-2">EDISI OFFLINE LENGKAP</span>
+            <h2 class="text-xl sm:text-2xl font-extrabold text-white">Pilih Permainan Favoritmu</h2>
+            <p class="text-xs sm:text-sm text-emerald-100/80 mt-1 max-w-xl">Semua permainan berjalan langsung di perangkatmu tanpa kuota internet, dilengkapi Bot AI cerdas dan penyimpanan chip otomatis.</p>
+          </div>
+          <div class="flex items-center gap-2 self-end sm:self-center">
+            <button onclick="App.claimDailyBonus()" class="bg-gradient-to-r from-amber-400 to-orange-500 hover:from-amber-300 hover:to-orange-400 text-slate-950 font-extrabold text-xs sm:text-sm px-4 py-2.5 rounded-xl shadow-lg active:scale-95 transition flex items-center gap-1.5">
+              <span>🎁</span> Klaim +2.500 Chip Gratis
+            </button>
+          </div>
+        </div>
+
+        <!-- Grid 5 Game Kartu -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+          
+          <!-- Card 1: UNO -->
+          <div onclick="App.launchGame('uno')" class="group cursor-pointer bg-slate-900/85 hover:bg-slate-800/95 border border-slate-700/80 hover:border-rose-500 rounded-2xl p-5 shadow-xl transition-all duration-200 hover:-translate-y-1 flex flex-col justify-between relative overflow-hidden">
+            <div class="absolute -right-6 -top-6 w-28 h-28 rounded-full bg-rose-600/20 blur-xl group-hover:bg-rose-500/30 transition"></div>
+            <div>
+              <div class="flex items-center justify-between mb-3">
+                <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-rose-500 via-amber-500 to-blue-600 flex items-center justify-center shadow-lg text-white font-black text-lg rotate-3 group-hover:rotate-6 transition">UNO</div>
+                <span class="text-xs font-bold px-2.5 py-1 rounded-lg bg-rose-500/20 text-rose-300 border border-rose-500/30">4 Pemain (3 Bot)</span>
+              </div>
+              <h3 class="text-lg font-extrabold text-white group-hover:text-rose-300 transition">1. UNO Klasik</h3>
+              <p class="text-xs text-slate-300 mt-1.5 leading-relaxed">Habiskan kartumu lebih dulu! Lengkap dengan kartu Skip, Reverse, Draw +2, Wild Ganti Warna, Wild +4, dan tombol teriak UNO!</p>
+            </div>
+            <div class="mt-4 pt-3 border-t border-slate-800 flex items-center justify-between text-xs">
+              <span class="text-slate-400">Menang: <strong id="stat-uno" class="text-emerald-400">0x</strong></span>
+              <span class="font-bold text-rose-400 group-hover:translate-x-1 transition">Main Sekarang →</span>
+            </div>
+          </div>
+
+          <!-- Card 2: Domino Gaple -->
+          <div onclick="App.launchGame('domino')" class="group cursor-pointer bg-slate-900/85 hover:bg-slate-800/95 border border-slate-700/80 hover:border-amber-500 rounded-2xl p-5 shadow-xl transition-all duration-200 hover:-translate-y-1 flex flex-col justify-between relative overflow-hidden">
+            <div class="absolute -right-6 -top-6 w-28 h-28 rounded-full bg-amber-500/20 blur-xl group-hover:bg-amber-500/30 transition"></div>
+            <div>
+              <div class="flex items-center justify-between mb-3">
+                <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-amber-100 to-amber-300 border-2 border-amber-600 flex items-center justify-center shadow-lg text-slate-900 font-black text-xl -rotate-3 group-hover:rotate-0 transition">🁣</div>
+                <span class="text-xs font-bold px-2.5 py-1 rounded-lg bg-amber-500/20 text-amber-300 border border-amber-500/30">4 Pemain (3 Bot)</span>
+              </div>
+              <h3 class="text-lg font-extrabold text-white group-hover:text-amber-300 transition">2. Domino Gaple</h3>
+              <p class="text-xs text-slate-300 mt-1.5 leading-relaxed">Susun rantai ubin domino 28 batu melawan 3 bot AI. Tutup jalur lawan atau menangkan adu hitung poin terkecil saat kondisi buntu (Gaple).</p>
+            </div>
+            <div class="mt-4 pt-3 border-t border-slate-800 flex items-center justify-between text-xs">
+              <span class="text-slate-400">Menang: <strong id="stat-domino" class="text-emerald-400">0x</strong></span>
+              <span class="font-bold text-amber-400 group-hover:translate-x-1 transition">Main Sekarang →</span>
+            </div>
+          </div>
+
+          <!-- Card 3: Poker Texas Hold'em -->
+          <div onclick="App.launchGame('poker')" class="group cursor-pointer bg-slate-900/85 hover:bg-slate-800/95 border border-slate-700/80 hover:border-emerald-500 rounded-2xl p-5 shadow-xl transition-all duration-200 hover:-translate-y-1 flex flex-col justify-between relative overflow-hidden">
+            <div class="absolute -right-6 -top-6 w-28 h-28 rounded-full bg-emerald-500/20 blur-xl group-hover:bg-emerald-500/30 transition"></div>
+            <div>
+              <div class="flex items-center justify-between mb-3">
+                <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-emerald-500 to-teal-700 flex items-center justify-center shadow-lg text-white font-black text-2xl rotate-2 group-hover:rotate-6 transition">♠♥</div>
+                <span class="text-xs font-bold px-2.5 py-1 rounded-lg bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">4 Pemain (3 Bot)</span>
+              </div>
+              <h3 class="text-lg font-extrabold text-white group-hover:text-emerald-300 transition">3. Poker Texas Hold'em</h3>
+              <p class="text-xs text-slate-300 mt-1.5 leading-relaxed">Uji strategi taruhan chip virtual (Check, Call, Raise, Fold) melewati babak Pre-Flop, Flop, Turn, River hingga Showdown Royal Flush!</p>
+            </div>
+            <div class="mt-4 pt-3 border-t border-slate-800 flex items-center justify-between text-xs">
+              <span class="text-slate-400">Menang: <strong id="stat-poker" class="text-emerald-400">0x</strong></span>
+              <span class="font-bold text-emerald-400 group-hover:translate-x-1 transition">Main Sekarang →</span>
+            </div>
+          </div>
+
+          <!-- Card 4: Remi Indonesia / Cangkulan -->
+          <div onclick="App.launchGame('remi')" class="group cursor-pointer bg-slate-900/85 hover:bg-slate-800/95 border border-slate-700/80 hover:border-sky-500 rounded-2xl p-5 shadow-xl transition-all duration-200 hover:-translate-y-1 flex flex-col justify-between relative overflow-hidden">
+            <div class="absolute -right-6 -top-6 w-28 h-28 rounded-full bg-sky-500/20 blur-xl group-hover:bg-sky-500/30 transition"></div>
+            <div>
+              <div class="flex items-center justify-between mb-3">
+                <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-sky-500 to-indigo-700 flex items-center justify-center shadow-lg text-white font-black text-xl -rotate-2 group-hover:rotate-3 transition">K♦</div>
+                <span class="text-xs font-bold px-2.5 py-1 rounded-lg bg-sky-500/20 text-sky-300 border border-sky-500/30">4 Pemain (3 Bot)</span>
+              </div>
+              <h3 class="text-lg font-extrabold text-white group-hover:text-sky-300 transition">4. Remi Indonesia / Cangkulan</h3>
+              <p class="text-xs text-slate-300 mt-1.5 leading-relaxed">Ambil dari dek atau tumpukan buangan, susun kombinasi Seri (urut kembang) dan Set (angka kembar), turunkan ke meja, dan tutup permainan!</p>
+            </div>
+            <div class="mt-4 pt-3 border-t border-slate-800 flex items-center justify-between text-xs">
+              <span class="text-slate-400">Menang: <strong id="stat-remi" class="text-emerald-400">0x</strong></span>
+              <span class="font-bold text-sky-400 group-hover:translate-x-1 transition">Main Sekarang →</span>
+            </div>
+          </div>
+
+          <!-- Card 5: Mahjong Solitaire -->
+          <div onclick="App.launchGame('mahjong')" class="group cursor-pointer bg-slate-900/85 hover:bg-slate-800/95 border border-slate-700/80 hover:border-purple-500 rounded-2xl p-5 shadow-xl transition-all duration-200 hover:-translate-y-1 flex flex-col justify-between relative overflow-hidden sm:col-span-2 lg:col-span-2">
+            <div class="absolute -right-6 -top-6 w-36 h-36 rounded-full bg-purple-500/20 blur-xl group-hover:bg-purple-500/30 transition"></div>
+            <div>
+              <div class="flex items-center justify-between mb-3">
+                <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-purple-500 to-fuchsia-700 flex items-center justify-center shadow-lg text-white font-black text-2xl">🀄</div>
+                <span class="text-xs font-bold px-2.5 py-1 rounded-lg bg-purple-500/20 text-purple-300 border border-purple-500/30">Puzzle Klasik Solo</span>
+              </div>
+              <h3 class="text-lg font-extrabold text-white group-hover:text-purple-300 transition">5. Mahjong Solitaire</h3>
+              <p class="text-xs text-slate-300 mt-1.5 leading-relaxed">Bersihkan tumpukan ubin Mahjong berlapis dengan mencocokkan sepasang ubin bebas yang identik. Dilengkapi tombol Petunjuk (Hint) dan Acak Ulang (Shuffle) jika buntu.</p>
+            </div>
+            <div class="mt-4 pt-3 border-t border-slate-800 flex items-center justify-between text-xs">
+              <span class="text-slate-400">Selesai: <strong id="stat-mahjong" class="text-emerald-400">0x</strong></span>
+              <span class="font-bold text-purple-400 group-hover:translate-x-1 transition">Main Sekarang →</span>
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- Footer -->
+      <footer class="mt-6 text-center text-[11px] text-amber-100/70 pb-3 flex flex-col sm:flex-row items-center justify-center gap-2 sm:gap-4">
+        <span>KartuNusantara Offline • Grafik Vektor SVG & CSS • Data tersimpan lokal</span>
+        <button onclick="App.showHostGuide()" class="underline text-amber-300 hover:text-amber-200 font-bold cursor-pointer">
+          Cara Jadikan Link Publik (Gratis)
+        </button>
+      </footer>
+    </section>
+
+    <!-- ==================== VIEW 2: GAME ARENA CONTAINER ==================== -->
+    <section id="view-game" class="hidden flex-1 flex flex-col">
+      <!-- Konten dinamis masing-masing game dirender ke sini -->
+      <div id="game-stage" class="flex-1 flex flex-col felt-table rounded-2xl border border-emerald-700/70 shadow-2xl p-2.5 sm:p-4 relative overflow-hidden min-h-[76vh]"></div>
+    </section>
+
+  </main>
+
+  <!-- MODAL ATURAN & POPUP HASIL -->
+  <div id="modal-overlay" class="hidden fixed inset-0 bg-slate-950/80 backdrop-blur-sm z-[90] flex items-center justify-center p-4">
+    <div id="modal-box" class="bg-slate-900 border border-slate-700 rounded-2xl max-w-md w-full p-5 sm:p-6 shadow-2xl animate-pop">
+      <div class="flex items-center justify-between mb-3">
+        <h3 id="modal-title" class="text-lg font-extrabold text-white">Judul Modal</h3>
+        <button onclick="App.closeModal()" class="w-8 h-8 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold">✕</button>
+      </div>
+      <div id="modal-body" class="text-xs sm:text-sm text-slate-300 space-y-2.5 leading-relaxed max-h-[60vh] overflow-y-auto pr-1"></div>
+      <div id="modal-footer" class="mt-5 flex justify-end gap-2">
+        <button onclick="App.closeModal()" class="bg-emerald-600 hover:bg-emerald-500 text-white font-bold px-4 py-2 rounded-xl text-xs sm:text-sm transition">Mengerti</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL PEMILIH WARNA WILD UNO -->
+  <div id="uno-color-modal" class="hidden fixed inset-0 bg-slate-950/85 backdrop-blur-sm z-[95] flex items-center justify-center p-4">
+    <div class="bg-slate-900 border border-slate-700 rounded-2xl p-6 max-w-xs w-full text-center shadow-2xl animate-pop">
+      <h3 class="text-base font-extrabold text-white mb-1">Pilih Warna Kartu Wild</h3>
+      <p class="text-xs text-slate-400 mb-4">Tentukan warna yang harus diikuti pemain berikutnya</p>
+      <div class="grid grid-cols-2 gap-3">
+        <button onclick="UnoGame.selectWildColor('red')" class="h-16 rounded-xl bg-rose-600 hover:bg-rose-500 font-extrabold text-white shadow-lg active:scale-95 transition">MERAH</button>
+        <button onclick="UnoGame.selectWildColor('blue')" class="h-16 rounded-xl bg-blue-600 hover:bg-blue-500 font-extrabold text-white shadow-lg active:scale-95 transition">BIRU</button>
+        <button onclick="UnoGame.selectWildColor('green')" class="h-16 rounded-xl bg-emerald-600 hover:bg-emerald-500 font-extrabold text-white shadow-lg active:scale-95 transition">HIJAU</button>
+        <button onclick="UnoGame.selectWildColor('yellow')" class="h-16 rounded-xl bg-amber-400 hover:bg-amber-300 font-extrabold text-slate-950 shadow-lg active:scale-95 transition">KUNING</button>
+      </div>
+    </div>
+  </div>
+
+<script>
+/* ============================================================================
+   1. AUDIO SYNTHESIZER (WEB AUDIO API - 100% OFFLINE TANPA FILE MP3 EKSTERNAL)
+   ============================================================================ */
+const SoundFX = {
+  enabled: true,
+  ctx: null,
+  init() {
+    if (!this.ctx) {
+      const AudioContext = window.AudioContext || window.webkitAudioContext;
+      if (AudioContext) this.ctx = new AudioContext();
+    }
+    if (this.ctx && this.ctx.state === 'suspended') {
+      this.ctx.resume();
+    }
+  },
+  toggle() {
+    this.enabled = !this.enabled;
+    document.getElementById('btn-sound').textContent = this.enabled ? '🔊' : '🔇';
+    App.toast(this.enabled ? 'Efek suara diaktifkan' : 'Efek suara dimatikan', 'info');
+  },
+  play(type) {
+    if (!this.enabled) return;
+    try {
+      this.init();
+      if (!this.ctx) return;
+      const now = this.ctx.currentTime;
+      const osc = this.ctx.createOscillator();
+      const gain = this.ctx.createGain();
+      osc.connect(gain);
+      gain.connect(this.ctx.destination);
+
+      if (type === 'card') {
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(520, now);
+        osc.frequency.exponentialRampToValueAtTime(180, now + 0.08);
+        gain.gain.setValueAtTime(0.15, now);
+        gain.gain.exponentialRampToValueAtTime(0.01, now + 0.08);
+        osc.start(now);
+        osc.stop(now + 0.08);
+      } else if (type === 'chip') {
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(1200, now);
+        osc.frequency.setValueAtTime(1600, now + 0.04);
+        gain.gain.setValueAtTime(0.12, now);
+        gain.gain.exponentialRampToValueAtTime(0.01, now + 0.12);
+        osc.start(now);
+        osc.stop(now + 0.12);
+      } else if (type === 'uno') {
+        osc.type = 'sawtooth';
+        osc.frequency.setValueAtTime(440, now);
+        osc.frequency.setValueAtTime(660, now + 0.1);
+        osc.frequency.setValueAtTime(880, now + 0.2);
+        gain.gain.setValueAtTime(0.18, now);
+        gain.gain.exponentialRampToValueAtTime(0.01, now + 0.35);
+        osc.start(now);
+        osc.stop(now + 0.35);
+      } else if (type === 'win') {
+        osc.type = 'triangle';
+        [523.25, 659.25, 783.99, 1046.50].forEach((freq, i) => {
+          osc.frequency.setValueAtTime(freq, now + i * 0.1);
+        });
+        gain.gain.setValueAtTime(0.2, now);
+        gain.gain.exponentialRampToValueAtTime(0.01, now + 0.5);
+        osc.start(now);
+        osc.stop(now + 0.5);
+      } else if (type === 'error') {
+        osc.type = 'sawtooth';
+        osc.frequency.setValueAtTime(160, now);
+        osc.frequency.linearRampToValueAtTime(110, now + 0.18);
+        gain.gain.setValueAtTime(0.15, now);
+        gain.gain.exponentialRampToValueAtTime(0.01, now + 0.18);
+        osc.start(now);
+        osc.stop(now + 0.18);
+      }
+    } catch (e) { /* Abaikan jika browser memblokir audio awal */ }
+  }
+};
+
+/* ============================================================================
+   2. PENYIMPANAN LOCALSTORAGE & CONTROLLER APLIKASI UTAMA
+   ============================================================================ */
+const App = {
+  state: {
+    chips: 10000,
+    lastBonusDate: '',
+    wins: { uno: 0, domino: 0, poker: 0, remi: 0, mahjong: 0 },
+    currentGame: null
+  },
+
+  init() {
+    this.loadData();
+    this.updateUI();
+  },
+
+  loadData() {
+    try {
+      const saved = localStorage.getItem('kartu_nusantara_v1');
+      if (saved) {
+        const parsed = JSON.parse(saved);
+        if (typeof parsed.chips === 'number') this.state.chips = parsed.chips;
+        if (typeof parsed.lastBonusDate === 'string') this.state.lastBonusDate = parsed.lastBonusDate;
+        if (parsed.wins) this.state.wins = { ...this.state.wins, ...parsed.wins };
+      }
+    } catch (e) {
+      console.warn('Gagal memuat localStorage:', e);
+    }
+  },
+
+  saveData() {
+    try {
+      localStorage.setItem('kartu_nusantara_v1', JSON.stringify({
+        chips: this.state.chips,
+        lastBonusDate: this.state.lastBonusDate,
+        wins: this.state.wins
+      }));
+    } catch (e) {
+      console.warn('Gagal menyimpan localStorage:', e);
+    }
+    this.updateUI();
+  },
+
+  addChips(amount) {
+    this.state.chips = Math.max(0, this.state.chips + amount);
+    this.saveData();
+  },
+
+  recordWin(gameKey, reward = 500) {
+    if (this.state.wins[gameKey] !== undefined) {
+      this.state.wins[gameKey]++;
+    }
+    this.addChips(reward);
+    SoundFX.play('win');
+  },
+
+  updateUI() {
+    document.getElementById('global-chips').textContent = this.state.chips.toLocaleString('id-ID');
+    ['uno', 'domino', 'poker', 'remi', 'mahjong'].forEach(g => {
+      const el = document.getElementById('stat-' + g);
+      if (el) el.textContent = (this.state.wins[g] || 0) + 'x';
+    });
+  },
+
+  claimDailyBonus() {
+    const today = new Date().toISOString().slice(0, 10);
+    if (this.state.lastBonusDate === today) {
+      SoundFX.play('warn');
+      this.toast('Bonus harian hari ini sudah diklaim! Kembali lagi besok.', 'warn');
+      return;
+    }
+    this.state.lastBonusDate = today;
+    this.addChips(2500);
+    SoundFX.play('chip');
+    this.toast('Berhasil klaim Bonus Harian +2.500 Chip Gratis!', 'success');
+  },
+
+  showHostGuide() {
+    App.showModal('🌐 Cara Jadikan Link Publik Gratis', `
+      <p>File <strong>game_kartu_nusantara.html</strong> ini 100% mandiri sehingga sangat mudah di-online-kan agar bisa dibuka semua orang lewat link:</p>
+      <ol class="list-decimal pl-4 space-y-2 mt-2">
+        <li><strong>Netlify Drop (Paling Cepat - 1 Menit):</strong> Ubah nama file menjadi <code>index.html</code>, lalu buka <code>app.netlify.com/drop</code> dan tarik (drag & drop) foldernya. Anda langsung dapat link publik HTTPS gratis!</li>
+        <li><strong>GitHub Pages:</strong> Buat repository baru di GitHub, upload file sebagai <code>index.html</code>, lalu aktifkan menu <em>Settings → Pages → Branch: main</em>.</li>
+      </ol>
+      <p class="mt-2 text-emerald-400 font-semibold">Tips: Setelah dibuka di HP lewat link tersebut, pengguna bisa memilih "Tambahkan ke Layar Utama" (Add to Home Screen) agar terasa seperti APK!</p>
+    `);
+  },
+
+  toast(msg, type = 'info') {
+    const container = document.getElementById('toast-container');
+    const el = document.createElement('div');
+    const colors = {
+      info: 'bg-slate-900/95 border-slate-600 text-white',
+      success: 'bg-emerald-900/95 border-emerald-400 text-emerald-100',
+      warn: 'bg-amber-900/95 border-amber-400 text-amber-100',
+      error: 'bg-rose-900/95 border-rose-400 text-rose-100'
+    };
+    el.className = `${colors[type] || colors.info} border px-4 py-2.5 rounded-xl shadow-2xl text-xs sm:text-sm font-bold text-center animate-pop`;
+    el.textContent = msg;
+    container.appendChild(el);
+    setTimeout(() => {
+      el.style.opacity = '0';
+      el.style.transition = 'opacity 0.25s ease';
+      setTimeout(() => el.remove(), 250);
+    }, 2400);
+  },
+
+  launchGame(gameKey) {
+    SoundFX.init();
+    SoundFX.play('card');
+    this.state.currentGame = gameKey;
+    document.getElementById('view-lobby').classList.add('hidden');
+    document.getElementById('view-game').classList.remove('hidden');
+    document.getElementById('btn-home').classList.remove('hidden');
+    document.getElementById('btn-home').classList.add('flex');
+    document.getElementById('btn-rules').classList.remove('hidden');
+
+    const titles = {
+      uno: 'UNO Klasik (4 Pemain)',
+      domino: 'Domino Gaple Indonesia',
+      poker: 'Poker Texas Hold\'em',
+      remi: 'Remi Indonesia / Cangkulan',
+      mahjong: 'Mahjong Solitaire'
+    };
+    document.getElementById('header-title').textContent = titles[gameKey] || 'KartuNusantara';
+
+    // Bersihkan timer game sebelumnya jika ada
+    UnoGame.cleanup();
+    DominoGame.cleanup();
+    PokerGame.cleanup();
+    RemiGame.cleanup();
+    MahjongGame.cleanup();
+
+    if (gameKey === 'uno') UnoGame.start();
+    else if (gameKey === 'domino') DominoGame.start();
+    else if (gameKey === 'poker') PokerGame.start();
+    else if (gameKey === 'remi') RemiGame.start();
+    else if (gameKey === 'mahjong') MahjongGame.start();
+  },
+
+  goHome() {
+    UnoGame.cleanup();
+    DominoGame.cleanup();
+    PokerGame.cleanup();
+    RemiGame.cleanup();
+    MahjongGame.cleanup();
+
+    this.state.currentGame = null;
+    document.getElementById('view-game').classList.add('hidden');
+    document.getElementById('view-lobby').classList.remove('hidden');
+    document.getElementById('btn-home').classList.add('hidden');
+    document.getElementById('btn-home').classList.remove('flex');
+    document.getElementById('btn-rules').classList.add('hidden');
+    document.getElementById('header-title').textContent = 'KartuNusantara';
+    this.updateUI();
+  },
+
+  showModal(title, htmlBody, footerHtml = null) {
+    document.getElementById('modal-title').textContent = title;
+    document.getElementById('modal-body').innerHTML = htmlBody;
+    if (footerHtml) {
+      document.getElementById('modal-footer').innerHTML = footerHtml;
+    } else {
+      document.getElementById('modal-footer').innerHTML = `<button onclick="App.closeModal()" class="bg-emerald-600 hover:bg-emerald-500 text-white font-bold px-4 py-2 rounded-xl text-xs sm:text-sm transition">Tutup</button>`;
+    }
+    document.getElementById('modal-overlay').classList.remove('hidden');
+  },
+
+  closeModal() {
+    document.getElementById('modal-overlay').classList.add('hidden');
+  },
+
+  showRules() {
+    const rules = {
+      uno: `
+        <p><strong>Tujuan:</strong> Habiskan seluruh kartu di tanganmu sebelum 3 Bot AI melakukannya.</p>
+        <ul class="list-disc pl-4 space-y-1">
+          <li>Cocokkan kartu berdasarkan <strong>Warna</strong> atau <strong>Angka/Simbol</strong> yang sama dengan kartu teratas di meja.</li>
+          <li><strong>Skip (⊘):</strong> Melewati giliran pemain berikutnya.</li>
+          <li><strong>Reverse (⇄):</strong> Membalik arah putaran permainan.</li>
+          <li><strong>Draw +2:</strong> Pemain berikutnya mengambil 2 kartu & dilewati gilirannya.</li>
+          <li><strong>Wild & Wild +4:</strong> Bebas memilih warna baru. Wild +4 memaksa lawan mengambil 4 kartu.</li>
+          <li><strong>Tombol UNO!:</strong> Wajib ditekan saat kartumu tersisa 1 atau 2 kartu sebelum membuang kartu kedua terakhir agar tidak kena penalti +2 kartu!</li>
+        </ul>
+      `,
+      domino: `
+        <p><strong>Tujuan:</strong> Habiskan semua 7 batu domino di tanganmu.</p>
+        <ul class="list-disc pl-4 space-y-1">
+          <li>Pemain yang memegang <strong>Balak 6 [6|6]</strong> (atau batu tertinggi) jalan pertama kali.</li>
+          <li>Sambungkan ujung batu domino yang angkanya sama dengan ujung kiri atau ujung kanan rantai di meja.</li>
+          <li>Jika tidak punya batu yang cocok, giliran otomatis <strong>Lewat (Pass)</strong>.</li>
+          <li><strong>Gaple (Buntu):</strong> Jika semua pemain tidak bisa jalan lagi, pemain dengan jumlah mata/titik paling sedikit di tangan dinyatakan menang!</li>
+        </ul>
+      `,
+      poker: `
+        <p><strong>Tujuan:</strong> Menangkan pot chip dengan kombinasi 5 kartu terbaik dari 2 kartu tangan + 5 kartu meja (Community Cards).</p>
+        <ul class="list-disc pl-4 space-y-1">
+          <li><strong>Check:</strong> Ikut tanpa menambah taruhan (jika tidak ada taruhan baru).</li>
+          <li><strong>Call:</strong> Menyamakan jumlah taruhan tertinggi di meja.</li>
+          <li><strong>Raise:</strong> Menaikkan taruhan untuk menekan lawan.</li>
+          <li><strong>Fold:</strong> Menyerah pada ronde ini.</li>
+          <li>Urutan kekuatan: High Card &lt; One Pair &lt; Two Pair &lt; Three of a Kind &lt; Straight &lt; Flush &lt; Full House &lt; Four of a Kind &lt; Straight Flush.</li>
+        </ul>
+      `,
+      remi: `
+        <p><strong>Tujuan:</strong> Susun seluruh kartumu menjadi kombinasi valid dan buang kartu sisa terakhir untuk menutup permainan.</p>
+        <ul class="list-disc pl-4 space-y-1">
+          <li><strong>Langkah 1 (Ambil):</strong> Ambil 1 kartu dari Dek Tertutup atau kartu teratas Tumpukan Buangan.</li>
+          <li><strong>Langkah 2 (Turunkan Meld - Opsional):</strong> Pilih 3+ kartu membentuk <strong>SET</strong> (angka sama beda kembang, misal 7♠ 7♥ 7♦) atau <strong>SERI</strong> (urut angka dalam 1 kembang, misal 4♥ 5♥ 6♥), lalu klik tombol <em>Turunkan Kombinasi</em> untuk poin bonus.</li>
+          <li><strong>Langkah 3 (Buang):</strong> Pilih 1 kartu yang tidak terpakai lalu klik <em>Buang Kartu</em>.</li>
+        </ul>
+      `,
+      mahjong: `
+        <p><strong>Tujuan:</strong> Bersihkan papan dengan mencocokkan sepasang ubin Mahjong yang bergambar sama.</p>
+        <ul class="list-disc pl-4 space-y-1">
+          <li>Hanya ubin yang <strong>Bebas</strong> yang bisa dipilih: tidak tertindih ubin di atasnya DAN sisi kiri atau kanannya terbuka.</li>
+          <li>Gunakan tombol <strong>Petunjuk</strong> jika kesulitan mencari pasangan.</li>
+          <li>Gunakan tombol <strong>Acak Ulang</strong> jika tidak ada lagi pasangan bebas yang tersisa.</li>
+        </ul>
+      `
+    };
+    App.showModal('Panduan Permainan', rules[this.state.currentGame] || '');
+  }
+};
+
+/* ============================================================================
+   HELPER RENDER KARTU REMI/POKER (52 KARTU STANDAR SVG/HTML)
+   ============================================================================ */
+const CardDeckHelper = {
+  suits: ['spades', 'hearts', 'diamonds', 'clubs'],
+  suitSymbols: { spades: '♠', hearts: '♥', diamonds: '♦', clubs: '♣' },
+  suitColors: { spades: 'text-slate-900', clubs: 'text-slate-900', hearts: 'text-rose-600', diamonds: 'text-rose-600' },
+  ranks: [2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14], // 11=J, 12=Q, 13=K, 14=A
+  rankLabels: { 2:'2', 3:'3', 4:'4', 5:'5', 6:'6', 7:'7', 8:'8', 9:'9', 10:'10', 11:'J', 12:'Q', 13:'K', 14:'A' },
+
+  createDeck() {
+    const deck = [];
+    let id = 1;
+    for (const suit of this.suits) {
+      for (const rank of this.ranks) {
+        deck.push({ id: id++, suit, rank });
+      }
+    }
+    return this.shuffle(deck);
+  },
+
+  shuffle(array) {
+    const arr = [...array];
+    for (let i = arr.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [arr[i], arr[j]] = [arr[j], arr[i]];
+    }
+    return arr;
+  },
+
+  renderCardHTML(card, options = {}) {
+    const { small = false, selected = false, playable = false, onclick = '' } = options;
+    if (!card) return '';
+    const sym = this.suitSymbols[card.suit];
+    const color = this.suitColors[card.suit];
+    const label = this.rankLabels[card.rank];
+
+    const sizeClasses = small
+      ? 'w-11 h-16 sm:w-14 sm:h-20 text-xs sm:text-sm p-1 rounded-lg'
+      : 'w-14 h-20 sm:w-16 sm:h-24 text-sm sm:text-base p-1.5 rounded-xl';
+
+    const stateClasses = `${selected ? 'selected-card' : ''} ${playable ? 'playable-card cursor-pointer' : ''}`;
+
+    return `
+      <div ${onclick ? `onclick="${onclick}"` : ''} class="${sizeClasses} ${stateClasses} bg-white border border-slate-300 shadow-md flex flex-col justify-between select-none card-transition relative shrink-0 ${color}">
+        <div class="font-extrabold leading-none flex flex-col items-start">
+          <span>${label}</span>
+          <span class="text-[10px] sm:text-xs">${sym}</span>
+        </div>
+        <div class="text-xl sm:text-2xl self-center leading-none">${sym}</div>
+        <div class="font-extrabold leading-none flex flex-col items-end rotate-180">
+          <span>${label}</span>
+          <span class="text-[10px] sm:text-xs">${sym}</span>
+        </div>
+      </div>
+    `;
+  },
+
+  renderBackHTML(small = false) {
+    const sizeClasses = small ? 'w-9 h-13 sm:w-11 sm:h-16 rounded-lg' : 'w-12 h-18 sm:w-14 sm:h-20 rounded-xl';
+    return `
+      <div class="${sizeClasses} bg-gradient-to-br from-rose-700 via-red-800 to-slate-900 border-2 border-white/80 shadow-md flex items-center justify-center shrink-0">
+        <div class="w-4/5 h-4/5 border border-amber-400/50 rounded flex items-center justify-center text-amber-300/70 text-xs font-black">♠</div>
+      </div>
+    `;
+  }
+};
+
+
+/* ============================================================================
+   GAME 1: UNO KLASIK (4 PEMAIN: ANDA + 3 BOT AI)
+   ============================================================================ */
+const UnoGame = {
+  deck: [],
+  discard: [],
+  hands: [[], [], [], []], // 0: Anda, 1: Bot Budi, 2: Bot Sari, 3: Bot Dimas
+  botNames: ['Anda', 'Bot Budi', 'Bot Sari', 'Bot Dimas'],
+  turn: 0,
+  direction: 1, // 1 searah jarum jam, -1 berlawanan
+  currentColor: 'red',
+  unoCalled: [false, false, false, false],
+  pendingWildIndex: null,
+  timer: null,
+  isOver: false,
+
+  cleanup() {
+    if (this.timer) clearTimeout(this.timer);
+    this.timer = null;
+    document.getElementById('uno-color-modal').classList.add('hidden');
+  },
+
+  createDeck() {
+    const colors = ['red', 'blue', 'green', 'yellow'];
+    const deck = [];
+    let id = 1;
+    for (const c of colors) {
+      deck.push({ id: id++, color: c, value: '0' });
+      for (let n = 1; n <= 9; n++) {
+        deck.push({ id: id++, color: c, value: String(n) });
+        deck.push({ id: id++, color: c, value: String(n) });
+      }
+      for (const action of ['skip', 'reverse', 'draw2']) {
+        deck.push({ id: id++, color: c, value: action });
+        deck.push({ id: id++, color: c, value: action });
+      }
+    }
+    for (let i = 0; i < 4; i++) {
+      deck.push({ id: id++, color: 'wild', value: 'wild' });
+      deck.push({ id: id++, color: 'wild', value: 'wild4' });
+    }
+    return CardDeckHelper.shuffle(deck);
+  },
+
+  start() {
+    this.cleanup();
+    this.isOver = false;
+    this.deck = this.createDeck();
+    this.hands = [[], [], [], []];
+    this.unoCalled = [false, false, false, false];
+    this.turn = 0;
+    this.direction = 1;
+
+    for (let p = 0; p < 4; p++) {
+      for (let i = 0; i < 7; i++) {
+        this.hands[p].push(this.deck.pop());
+      }
+    }
+
+    // Kartu awal meja harus kartu angka biasa
+    let firstCard = this.deck.pop();
+    while (firstCard.color === 'wild' || ['skip', 'reverse', 'draw2'].includes(firstCard.value)) {
+      this.deck.unshift(firstCard);
+      firstCard = this.deck.pop();
+    }
+    this.discard = [firstCard];
+    this.currentColor = firstCard.color;
+    this.render();
+  },
+
+  drawFromDeck(playerIdx, count = 1) {
+    for (let i = 0; i < count; i++) {
+      if (this.deck.length === 0) {
+        if (this.discard.length <= 1) break;
+        const top = this.discard.pop();
+        this.deck = CardDeckHelper.shuffle(this.discard);
+        this.discard = [top];
+      }
+      if (this.deck.length > 0) {
+        this.hands[playerIdx].push(this.deck.pop());
+      }
+    }
+    if (this.hands[playerIdx].length > 1) {
+      this.unoCalled[playerIdx] = false;
+    }
+  },
+
+  canPlay(card) {
+    const top = this.discard[this.discard.length - 1];
+    if (card.color === 'wild') return true;
+    if (card.color === this.currentColor) return true;
+    if (card.value === top.value) return true;
+    return false;
+  },
+
+  callUno() {
+    if (this.isOver) return;
+    if (this.hands[0].length <= 2) {
+      this.unoCalled[0] = true;
+      SoundFX.play('uno');
+      App.toast('Kamu berteriak: UNO! 🔥', 'success');
+      this.render();
+    } else {
+      App.toast('Tombol UNO hanya bisa ditekan saat kartu tersisa 1 atau 2!', 'warn');
+    }
+  },
+
+  humanDraw() {
+    if (this.isOver || this.turn !== 0) return;
+    SoundFX.play('card');
+    this.drawFromDeck(0, 1);
+    const drawn = this.hands[0][this.hands[0].length - 1];
+    App.toast('Kamu mengambil 1 kartu dari dek.', 'info');
+    if (drawn && this.canPlay(drawn)) {
+      this.render();
+      App.toast('Kartu yang diambil cocok! Kamu bisa langsung memainkannya atau Lewati.', 'success');
+    } else {
+      this.advanceTurn(1);
+    }
+  },
+
+  humanPass() {
+    if (this.isOver || this.turn !== 0) return;
+    this.advanceTurn(1);
+  },
+
+  playCard(playerIdx, cardIdx, chosenWildColor = null) {
+    if (this.isOver || playerIdx !== this.turn) return;
+    const card = this.hands[playerIdx][cardIdx];
+    if (!card || !this.canPlay(card)) {
+      if (playerIdx === 0) {
+        SoundFX.play('error');
+        App.toast('Kartu tidak cocok dengan warna atau simbol di meja!', 'error');
+      }
+      return;
+    }
+
+    // Jika manusia memainkan Wild tanpa memilih warna dulu
+    if (playerIdx === 0 && card.color === 'wild' && !chosenWildColor) {
+      this.pendingWildIndex = cardIdx;
+      document.getElementById('uno-color-modal').classList.remove('hidden');
+      return;
+    }
+
+    // Cek penalti lupa teriak UNO saat kartu akan tersisa 1
+    if (playerIdx === 0 && this.hands[0].length === 2 && !this.unoCalled[0]) {
+      App.toast('Lupa tekan tombol UNO! Penalti +2 kartu!', 'error');
+      this.drawFromDeck(0, 2);
+    }
+
+    // Keluarkan kartu ke meja
+    this.hands[playerIdx].splice(cardIdx, 1);
+    this.discard.push(card);
+    SoundFX.play('card');
+
+    if (card.color === 'wild') {
+      this.currentColor = chosenWildColor || 'red';
+    } else {
+      this.currentColor = card.color;
+    }
+
+    // Bot otomatis teriak UNO jika sisa 1
+    if (playerIdx !== 0 && this.hands[playerIdx].length === 1) {
+      this.unoCalled[playerIdx] = true;
+      App.toast(`${this.botNames[playerIdx]} berteriak: UNO!`, 'warn');
+    }
+
+    // Cek Menang
+    if (this.hands[playerIdx].length === 0) {
+      this.isOver = true;
+      this.render();
+      if (playerIdx === 0) {
+        App.recordWin('uno', 750);
+        App.showModal('🎉 KAMU MENANG UNO!', `<p>Selamat! Kamu berhasil menghabiskan seluruh kartu lebih dulu dan mendapatkan hadiah <strong>+750 Chip</strong>.</p>`, `<button onclick="App.closeModal(); UnoGame.start();" class="bg-emerald-600 hover:bg-emerald-500 text-white font-bold px-4 py-2 rounded-xl text-sm">Main Lagi</button>`);
+      } else {
+        SoundFX.play('error');
+        App.showModal('😢 Kalah di UNO', `<p><strong>${this.botNames[playerIdx]}</strong> berhasil menghabiskan kartunya lebih dulu. Ayo coba lagi!</p>`, `<button onclick="App.closeModal(); UnoGame.start();" class="bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold px-4 py-2 rounded-xl text-sm">Coba Lagi</button>`);
+      }
+      return;
+    }
+
+    // Efek Kartu Aksi
+    let step = 1;
+    if (card.value === 'reverse') {
+      this.direction *= -1;
+      App.toast('Arah putaran dibalik! ⇄', 'info');
+    } else if (card.value === 'skip') {
+      step = 2;
+      const skipped = (this.turn + this.direction + 4) % 4;
+      App.toast(`${this.botNames[skipped]} dilewati (Skip)! ⊘`, 'info');
+    } else if (card.value === 'draw2') {
+      const target = (this.turn + this.direction + 4) % 4;
+      this.drawFromDeck(target, 2);
+      step = 2;
+      App.toast(`${this.botNames[target]} ambil +2 kartu & dilewati!`, 'warn');
+    } else if (card.value === 'wild4') {
+      const target = (this.turn + this.direction + 4) % 4;
+      this.drawFromDeck(target, 4);
+      step = 2;
+      App.toast(`${this.botNames[target]} ambil +4 kartu & dilewati!`, 'warn');
+    }
+
+    this.advanceTurn(step);
+  },
+
+  selectWildColor(color) {
+    document.getElementById('uno-color-modal').classList.add('hidden');
+    if (this.pendingWildIndex !== null) {
+      const idx = this.pendingWildIndex;
+      this.pendingWildIndex = null;
+      this.playCard(0, idx, color);
+    }
+  },
+
+  advanceTurn(step = 1) {
+    this.turn = (this.turn + this.direction * step + 16) % 4;
+    this.render();
+    if (!this.isOver && this.turn !== 0) {
+      this.timer = setTimeout(() => this.botMove(), 950);
+    }
+  },
+
+  botMove() {
+    if (this.isOver || this.turn === 0) return;
+    const p = this.turn;
+    const hand = this.hands[p];
+    const validIndices = [];
+    hand.forEach((c, idx) => { if (this.canPlay(c)) validIndices.push(idx); });
+
+    if (validIndices.length > 0) {
+      // Prioritaskan kartu berwarna daripada wild
+      const nonWild = validIndices.filter(i => hand[i].color !== 'wild');
+      const chosenIdx = nonWild.length > 0 ? nonWild[0] : validIndices[0];
+      const card = hand[chosenIdx];
+      let wildColor = null;
+      if (card.color === 'wild') {
+        const counts = { red: 0, blue: 0, green: 0, yellow: 0 };
+        hand.forEach(c => { if (counts[c.color] !== undefined) counts[c.color]++; });
+        wildColor = Object.keys(counts).reduce((a, b) => counts[a] >= counts[b] ? a : b);
+      }
+      this.playCard(p, chosenIdx, wildColor);
+    } else {
+      this.drawFromDeck(p, 1);
+      const lastCard = hand[hand.length - 1];
+      if (lastCard && this.canPlay(lastCard)) {
+        let wildColor = 'red';
+        if (lastCard.color === 'wild') wildColor = ['red', 'blue', 'green', 'yellow'][Math.floor(Math.random() * 4)];
+        this.playCard(p, hand.length - 1, wildColor);
+      } else {
+        App.toast(`${this.botNames[p]} mengambil 1 kartu.`, 'info');
+        this.advanceTurn(1);
+      }
+    }
+  },
+
+  renderUnoCard(card, idx = null, playable = false) {
+    const bgMap = {
+      red: 'bg-gradient-to-br from-rose-500 to-red-700 text-white',
+      blue: 'bg-gradient-to-br from-sky-500 to-blue-700 text-white',
+      green: 'bg-gradient-to-br from-emerald-500 to-green-700 text-white',
+      yellow: 'bg-gradient-to-br from-amber-300 to-yellow-500 text-slate-950',
+      wild: 'bg-gradient-to-br from-slate-800 via-purple-900 to-slate-950 text-white'
+    };
+    const labelMap = {
+      skip: '⊘',
+      reverse: '⇄',
+      draw2: '+2',
+      wild: '🌈',
+      wild4: '+4'
+    };
+    const display = labelMap[card.value] || card.value;
+    const clickAttr = (idx !== null && playable) ? `onclick="UnoGame.playCard(0, ${idx})"` : '';
+    const hoverClass = playable ? 'playable-card cursor-pointer ring-2 ring-white/70' : (idx !== null ? 'opacity-80' : '');
+
+    return `
+      <div ${clickAttr} class="w-14 h-20 sm:w-16 sm:h-24 rounded-xl border-2 border-white shadow-lg flex flex-col justify-between p-1.5 select-none card-transition shrink-0 ${bgMap[card.color]} ${hoverClass}">
+        <span class="text-xs font-black leading-none">${display}</span>
+        <div class="w-9 h-11 sm:w-10 sm:h-12 rounded-full bg-white/25 self-center flex items-center justify-center font-black text-lg sm:text-xl shadow-inner">
+          ${display}
+        </div>
+        <span class="text-xs font-black leading-none self-end rotate-180">${display}</span>
+      </div>
+    `;
+  },
+
+  render() {
+    const stage = document.getElementById('game-stage');
+    const topCard = this.discard[this.discard.length - 1];
+    const colorBadge = {
+      red: { name: 'MERAH', cls: 'bg-rose-600 text-white' },
+      blue: { name: 'BIRU', cls: 'bg-blue-600 text-white' },
+      green: { name: 'HIJAU', cls: 'bg-emerald-600 text-white' },
+      yellow: { name: 'KUNING', cls: 'bg-amber-400 text-slate-950' }
+    }[this.currentColor];
+
+    const renderBotBox = (botIdx) => {
+      const isTurn = this.turn === botIdx;
+      const count = this.hands[botIdx].length;
+      return `
+        <div class="bg-slate-950/75 border ${isTurn ? 'border-amber-400 ring-2 ring-amber-400/50' : 'border-slate-700/70'} rounded-xl px-3 py-2 flex items-center gap-2.5 transition">
+          <div class="w-8 h-8 rounded-full bg-slate-800 flex items-center justify-center text-sm font-bold">🤖</div>
+          <div>
+            <div class="text-xs font-bold text-white flex items-center gap-1.5">
+              ${this.botNames[botIdx]}
+              ${count === 1 ? '<span class="bg-rose-600 text-white text-[10px] px-1.5 py-0.2 rounded font-black animate-bounce">UNO!</span>' : ''}
+            </div>
+            <div class="text-[11px] text-emerald-300 font-semibold">${count} Kartu</div>
+          </div>
+        </div>
+      `;
+    };
+
+    stage.innerHTML = `
+      <div class="flex-1 flex flex-col justify-between gap-3">
+        <!-- Atas: 3 Bot AI -->
+        <div class="grid grid-cols-3 gap-2">
+          ${renderBotBox(1)}
+          ${renderBotBox(2)}
+          ${renderBotBox(3)}
+        </div>
+
+        <!-- Tengah: Dek & Kartu Buangan -->
+        <div class="flex flex-col items-center justify-center my-auto py-3">
+          <div class="flex items-center gap-2 mb-3">
+            <span class="text-xs font-bold px-3 py-1 rounded-full ${colorBadge.cls} shadow">Warna Aktif: ${colorBadge.name}</span>
+            <span class="text-xs font-bold px-3 py-1 rounded-full bg-slate-900/80 border border-slate-700 text-slate-200">Arah: ${this.direction === 1 ? '↻ Searah' : '↺ Balik'}</span>
+          </div>
+
+          <div class="flex items-center gap-5 sm:gap-8">
+            <!-- Dek Ambil -->
+            <div onclick="UnoGame.humanDraw()" class="cursor-pointer group flex flex-col items-center">
+              <div class="w-16 h-24 sm:w-20 sm:h-28 rounded-xl bg-gradient-to-br from-slate-900 to-slate-800 border-2 border-white shadow-xl flex items-center justify-center group-hover:scale-105 transition">
+                <span class="bg-rose-600 text-white font-black text-xs px-2 py-1 rounded-lg -rotate-12 shadow">UNO</span>
+              </div>
+              <span class="text-[11px] font-bold text-amber-300 mt-1.5">Ambil (${this.deck.length})</span>
+            </div>
+
+            <!-- Kartu Meja -->
+            <div class="flex flex-col items-center">
+              ${this.renderUnoCard(topCard)}
+              <span class="text-[11px] font-bold text-slate-300 mt-1.5">Kartu Meja</span>
+            </div>
+          </div>
+
+          <div class="mt-3 text-xs sm:text-sm font-extrabold ${this.turn === 0 ? 'text-amber-300 animate-pulse' : 'text-slate-300'}">
+            ${this.turn === 0 ? '👉 Giliran Kamu! Pilih kartu yang cocok atau Ambil dari dek.' : `⏳ Giliran ${this.botNames[this.turn]} berpikir...`}
+          </div>
+        </div>
+
+        <!-- Bawah: Kontrol & Kartu Tangan Anda -->
+        <div class="bg-slate-950/80 border border-slate-800 rounded-2xl p-3">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5">
+            <div class="text-xs font-bold text-white">Kartu Kamu (${this.hands[0].length})</div>
+            <div class="flex items-center gap-2">
+              <button onclick="UnoGame.callUno()" class="bg-gradient-to-r from-rose-600 to-amber-500 hover:from-rose-500 hover:to-amber-400 text-white font-black text-xs px-3.5 py-1.5 rounded-xl shadow-lg active:scale-95 transition">
+                🔥 TERIAK UNO!
+              </button>
+              ${this.turn === 0 ? `<button onclick="UnoGame.humanPass()" class="bg-slate-700 hover:bg-slate-600 text-white font-bold text-xs px-3 py-1.5 rounded-xl transition">Lewati Giliran</button>` : ''}
+              <button onclick="UnoGame.start()" class="bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold text-xs px-3 py-1.5 rounded-xl transition">Ulang</button>
+            </div>
+          </div>
+
+          <div class="flex items-center gap-2 overflow-x-auto pb-2 pt-3 px-1 hand-scroll">
+            ${this.hands[0].map((c, idx) => this.renderUnoCard(c, idx, this.turn === 0 && this.canPlay(c))).join('')}
+          </div>
+        </div>
+      </div>
+    `;
+  }
+};
+
+
+/* ============================================================================
+   GAME 2: DOMINO GAPLE INDONESIA (4 PEMAIN: ANDA + 3 BOT AI)
+   ============================================================================ */
+const DominoGame = {
+  hands: [[], [], [], []],
+  botNames: ['Anda', 'Bot Udin', 'Bot Asep', 'Bot Rina'],
+  board: [], // Array of { left, right, isDouble }
+  turn: 0,
+  passCount: 0,
+  timer: null,
+  isOver: false,
+
+  cleanup() {
+    if (this.timer) clearTimeout(this.timer);
+    this.timer = null;
+  },
+
+  start() {
+    this.cleanup();
+    this.isOver = false;
+    this.board = [];
+    this.passCount = 0;
+
+    // Buat 28 batu domino (0-0 sampai 6-6)
+    const tiles = [];
+    for (let i = 0; i <= 6; i++) {
+      for (let j = i; j <= 6; j++) {
+        tiles.push({ a: i, b: j });
+      }
+    }
+    const shuffled = CardDeckHelper.shuffle(tiles);
+    this.hands = [
+      shuffled.slice(0, 7),
+      shuffled.slice(7, 14),
+      shuffled.slice(14, 21),
+      shuffled.slice(21, 28)
+    ];
+
+    // Cari pemilik [6|6], atau balak tertinggi, atau batu tertinggi
+    let starter = 0;
+    let bestScore = -1;
+    for (let p = 0; p < 4; p++) {
+      for (const t of this.hands[p]) {
+        const isDouble = t.a === t.b;
+        const score = (isDouble ? 100 : 0) + t.a + t.b;
+        if (score > bestScore) {
+          bestScore = score;
+          starter = p;
+        }
+      }
+    }
+    this.turn = starter;
+    App.toast(`${this.botNames[starter]} jalan pertama!`, 'info');
+    this.render();
+    if (this.turn !== 0) {
+      this.timer = setTimeout(() => this.botTurn(), 900);
+    }
+  },
+
+  getEnds() {
+    if (this.board.length === 0) return null;
+    return {
+      left: this.board[0].left,
+      right: this.board[this.board.length - 1].right
+    };
+  },
+
+  canPlayTile(tile) {
+    if (this.board.length === 0) return true;
+    const ends = this.getEnds();
+    return tile.a === ends.left || tile.b === ends.left || tile.a === ends.right || tile.b === ends.right;
+  },
+
+  playTile(playerIdx, tileIdx, side = null) {
+    if (this.isOver || playerIdx !== this.turn) return;
+    const tile = this.hands[playerIdx][tileIdx];
+    if (!tile || !this.canPlayTile(tile)) {
+      if (playerIdx === 0) {
+        SoundFX.play('error');
+        App.toast('Angka batu domino tidak cocok dengan ujung kiri maupun kanan!', 'error');
+      }
+      return;
+    }
+
+    if (this.board.length === 0) {
+      this.board.push({ left: tile.a, right: tile.b, isDouble: tile.a === tile.b });
+    } else {
+      const ends = this.getEnds();
+      const matchLeft = (tile.a === ends.left || tile.b === ends.left);
+      const matchRight = (tile.a === ends.right || tile.b === ends.right);
+
+      // Jika manusia dan cocok di kedua ujung yang berbeda, tanyakan mau taruh kiri atau kanan
+      if (playerIdx === 0 && matchLeft && matchRight && ends.left !== ends.right && !side) {
+        App.showModal('Pilih Ujung Sambungan', `
+          <p class="mb-3">Batu <strong>[${tile.a} | ${tile.b}]</strong> cocok untuk kedua ujung papan. Mau diletakkan di mana?</p>
+          <div class="grid grid-cols-2 gap-3">
+            <button onclick="App.closeModal(); DominoGame.playTile(0, ${tileIdx}, 'left')" class="bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold py-2.5 rounded-xl">⬅️ Ujung Kiri (${ends.left})</button>
+            <button onclick="App.closeModal(); DominoGame.playTile(0, ${tileIdx}, 'right')" class="bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold py-2.5 rounded-xl">Ujung Kanan (${ends.right}) ➡️</button>
+          </div>
+        `, '');
+        return;
+      }
+
+      const targetSide = side || (matchLeft ? 'left' : 'right');
+      if (targetSide === 'left') {
+        if (tile.b === ends.left) {
+          this.board.unshift({ left: tile.a, right: tile.b, isDouble: tile.a === tile.b });
+        } else {
+          this.board.unshift({ left: tile.b, right: tile.a, isDouble: tile.a === tile.b });
+        }
+      } else {
+        if (tile.a === ends.right) {
+          this.board.push({ left: tile.a, right: tile.b, isDouble: tile.a === tile.b });
+        } else {
+          this.board.push({ left: tile.b, right: tile.a, isDouble: tile.a === tile.b });
+        }
+      }
+    }
+
+    this.hands[playerIdx].splice(tileIdx, 1);
+    this.passCount = 0;
+    SoundFX.play('card');
+
+    // Cek Habis Batu (Menang)
+    if (this.hands[playerIdx].length === 0) {
+      this.finishGame(playerIdx, 'habis');
+      return;
+    }
+
+    this.nextTurn();
+  },
+
+  passTurn() {
+    if (this.isOver || this.turn !== 0) return;
+    const hasMove = this.hands[0].some(t => this.canPlayTile(t));
+    if (hasMove) {
+      App.toast('Kamu masih punya batu yang bisa jalan!', 'warn');
+      return;
+    }
+    App.toast('Kamu lewat (tidak ada batu cocok).', 'info');
+    this.passCount++;
+    if (this.passCount >= 4) {
+      this.resolveGaple();
+    } else {
+      this.nextTurn();
+    }
+  },
+
+  nextTurn() {
+    this.turn = (this.turn + 1) % 4;
+    this.render();
+    if (!this.isOver && this.turn !== 0) {
+      this.timer = setTimeout(() => this.botTurn(), 850);
+    }
+  },
+
+  botTurn() {
+    if (this.isOver || this.turn === 0) return;
+    const p = this.turn;
+    const playable = [];
+    this.hands[p].forEach((t, idx) => { if (this.canPlayTile(t)) playable.push({ t, idx }); });
+
+    if (playable.length > 0) {
+      // Bot memprioritaskan membuang batu dengan jumlah titik terbesar
+      playable.sort((x, y) => (y.t.a + y.t.b) - (x.t.a + x.t.b));
+      this.playTile(p, playable[0].idx);
+    } else {
+      App.toast(`${this.botNames[p]} lewat (Pass).`, 'info');
+      this.passCount++;
+      if (this.passCount >= 4) {
+        this.resolveGaple();
+      } else {
+        this.nextTurn();
+      }
+    }
+  },
+
+  resolveGaple() {
+    // Hitung total titik masing-masing pemain, terkecil menang
+    const scores = this.hands.map((hand, idx) => ({
+      idx,
+      name: this.botNames[idx],
+      points: hand.reduce((sum, t) => sum + t.a + t.b, 0)
+    }));
+    scores.sort((a, b) => a.points - b.points);
+    this.finishGame(scores[0].idx, 'gaple', scores);
+  },
+
+  finishGame(winnerIdx, reason, scores = null) {
+    this.isOver = true;
+    this.render();
+    let detailHtml = reason === 'habis'
+      ? `<p><strong>${this.botNames[winnerIdx]}</strong> berhasil menghabiskan seluruh batu domino!</p>`
+      : `<p>Permainan buntu (<strong>GAPLE</strong>)! Pemenang ditentukan dari sisa titik paling sedikit:</p>
+         <ul class="mt-2 space-y-1 bg-slate-800 p-3 rounded-xl text-xs">
+           ${scores.map(s => `<li class="flex justify-between"><span>${s.name}</span><strong>${s.points} titik</strong></li>`).join('')}
+         </ul>`;
+
+    if (winnerIdx === 0) {
+      App.recordWin('domino', 700);
+      App.showModal('🎉 MENANG DOMINO GAPLE!', detailHtml + `<p class="mt-2 text-emerald-400 font-bold">Hadiah: +700 Chip!</p>`, `<button onclick="App.closeModal(); DominoGame.start();" class="bg-emerald-600 hover:bg-emerald-500 text-white font-bold px-4 py-2 rounded-xl text-sm">Main Lagi</button>`);
+    } else {
+      SoundFX.play('error');
+      App.showModal('Permainan Selesai', detailHtml, `<button onclick="App.closeModal(); DominoGame.start();" class="bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold px-4 py-2 rounded-xl text-sm">Main Lagi</button>`);
+    }
+  },
+
+  renderPips(num, small = false) {
+    // Grid 3x3 untuk titik domino 0-6
+    const patterns = {
+      0: [],
+      1: [4],
+      2: [0, 8],
+      3: [0, 4, 8],
+      4: [0, 2, 6, 8],
+      5: [0, 2, 4, 6, 8],
+      6: [0, 2, 3, 5, 6, 8]
+    };
+    const active = patterns[num] || [];
+    const pipCls = small ? 'pip-sm' : 'pip';
+    const isRed = (num === 1 || num === 4);
+    let cells = '';
+    for (let i = 0; i < 9; i++) {
+      if (active.includes(i)) {
+        cells += `<div class="flex items-center justify-center"><span class="${pipCls} ${isRed ? 'red' : ''}"></span></div>`;
+      } else {
+        cells += `<div></div>`;
+      }
+    }
+    return `<div class="grid grid-cols-3 grid-rows-3 w-full h-full p-1">${cells}</div>`;
+  },
+
+  render() {
+    const stage = document.getElementById('game-stage');
+    const ends = this.getEnds();
+    const canHumanMove = this.turn === 0 && this.hands[0].some(t => this.canPlayTile(t));
+
+    const renderBot = (idx) => `
+      <div class="bg-slate-950/75 border ${this.turn === idx ? 'border-amber-400 ring-2 ring-amber-400/50' : 'border-slate-700/70'} rounded-xl px-3 py-2 flex items-center justify-between">
+        <div class="flex items-center gap-2">
+          <span class="text-base">🤖</span>
+          <span class="text-xs font-bold text-white">${this.botNames[idx]}</span>
+        </div>
+        <span class="text-xs font-extrabold text-amber-300 bg-amber-500/15 px-2 py-0.5 rounded-lg">${this.hands[idx].length} batu</span>
+      </div>
+    `;
+
+    stage.innerHTML = `
+      <div class="flex-1 flex flex-col justify-between gap-3">
+        <!-- 3 Bot -->
+        <div class="grid grid-cols-3 gap-2">
+          ${renderBot(1)}
+          ${renderBot(2)}
+          ${renderBot(3)}
+        </div>
+
+        <!-- Papan Susunan Domino -->
+        <div class="flex-1 bg-emerald-950/60 border border-emerald-700/60 rounded-2xl p-3 flex flex-col justify-between overflow-hidden">
+          <div class="flex items-center justify-between text-xs">
+            <span class="font-bold text-emerald-300">Ujung Kiri: <strong class="text-amber-300 text-sm">${ends ? ends.left : '-'}</strong></span>
+            <span class="font-extrabold ${this.turn === 0 ? 'text-amber-300' : 'text-slate-300'}">
+              ${this.turn === 0 ? '👉 Giliran Kamu' : `⏳ Giliran ${this.botNames[this.turn]}...`}
+            </span>
+            <span class="font-bold text-emerald-300">Ujung Kanan: <strong class="text-amber-300 text-sm">${ends ? ends.right : '-'}</strong></span>
+          </div>
+
+          <div class="flex-1 flex items-center overflow-x-auto py-4 px-2 gap-1.5 hand-scroll">
+            ${this.board.length === 0
+              ? `<div class="w-full text-center text-xs text-emerald-300/70 font-semibold">Meja masih kosong. Letakkan batu domino pertama!</div>`
+              : this.board.map(b => {
+                  if (b.isDouble) {
+                    return `
+                      <div class="domino-tile w-9 h-16 rounded-lg flex flex-col justify-between shrink-0">
+                        <div class="h-1/2 border-b border-amber-700/50">${this.renderPips(b.left, true)}</div>
+                        <div class="h-1/2">${this.renderPips(b.right, true)}</div>
+                      </div>
+                    `;
+                  } else {
+                    return `
+                      <div class="domino-tile w-16 h-9 rounded-lg flex flex-row justify-between shrink-0">
+                        <div class="w-1/2 border-r border-amber-700/50">${this.renderPips(b.left, true)}</div>
+                        <div class="w-1/2">${this.renderPips(b.right, true)}</div>
+                      </div>
+                    `;
+                  }
+                }).join('')
+            }
+          </div>
+        </div>
+
+        <!-- Tangan Anda -->
+        <div class="bg-slate-950/80 border border-slate-800 rounded-2xl p-3">
+          <div class="flex items-center justify-between mb-2">
+            <span class="text-xs font-bold text-white">Batu Domino Kamu (${this.hands[0].length})</span>
+            <div class="flex gap-2">
+              ${(this.turn === 0 && !canHumanMove) ? `<button onclick="DominoGame.passTurn()" class="bg-rose-600 hover:bg-rose-500 text-white font-extrabold text-xs px-3.5 py-1.5 rounded-xl animate-pulse">Lewat (Tidak Ada Batu)</button>` : ''}
+              <button onclick="DominoGame.start()" class="bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold text-xs px-3 py-1.5 rounded-xl">Ulang</button>
+            </div>
+          </div>
+
+          <div class="flex items-center justify-center sm:justify-start gap-2.5 overflow-x-auto py-2 px-1 hand-scroll">
+            ${this.hands[0].map((t, idx) => {
+              const playable = this.turn === 0 && this.canPlayTile(t);
+              return `
+                <div onclick="DominoGame.playTile(0, ${idx})" class="domino-tile w-12 h-24 sm:w-14 sm:h-28 rounded-xl flex flex-col justify-between shrink-0 card-transition ${playable ? 'playable-card cursor-pointer ring-2 ring-amber-400' : 'opacity-65'}">
+                  <div class="h-1/2 border-b-2 border-amber-800/40">${this.renderPips(t.a)}</div>
+                  <div class="h-1/2">${this.renderPips(t.b)}</div>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        </div>
+      </div>
+    `;
+  }
+};
+
+
+/* ============================================================================
+   GAME 3: POKER TEXAS HOLD'EM (4 PEMAIN: ANDA + 3 BOT AI)
+   ============================================================================ */
+const PokerGame = {
+  deck: [],
+  community: [],
+  players: [], // { name, hand, chips, bet, folded, isHuman }
+  pot: 0,
+  currentBet: 0,
+  stage: 'preflop', // preflop, flop, turn, river, showdown
+  turn: 0,
+  actedCount: 0,
+  timer: null,
+
+  cleanup() {
+    if (this.timer) clearTimeout(this.timer);
+    this.timer = null;
+  },
+
+  start() {
+    this.cleanup();
+    if (App.state.chips < 200) {
+      App.addChips(2000);
+      App.toast('Chip kamu menipis, otomatis diisi ulang +2.000 Chip!', 'info');
+    }
+
+    this.deck = CardDeckHelper.createDeck();
+    this.community = [];
+    this.pot = 0;
+    this.stage = 'preflop';
+
+    this.players = [
+      { name: 'Anda', hand: [this.deck.pop(), this.deck.pop()], bet: 0, folded: false, isHuman: true },
+      { name: 'Bot Anton', hand: [this.deck.pop(), this.deck.pop()], bet: 0, folded: false, isHuman: false },
+      { name: 'Bot Bella', hand: [this.deck.pop(), this.deck.pop()], bet: 0, folded: false, isHuman: false },
+      { name: 'Bot Cakra', hand: [this.deck.pop(), this.deck.pop()], bet: 0, folded: false, isHuman: false }
+    ];
+
+    // Pasang Ante / Blind awal 100 per pemain
+    const ante = 100;
+    App.addChips(-ante);
+    this.players.forEach(p => {
+      p.bet = ante;
+      this.pot += ante;
+    });
+    this.currentBet = ante;
+    this.turn = 0;
+    this.actedCount = 0;
+    this.render();
+  },
+
+  humanAction(type, raiseAmt = 200) {
+    if (this.turn !== 0 || this.stage === 'showdown') return;
+    const p = this.players[0];
+
+    if (type === 'fold') {
+      p.folded = true;
+      App.toast('Kamu Fold (menyerah ronde ini).', 'warn');
+    } else if (type === 'call') {
+      const toCall = Math.min(App.state.chips, this.currentBet - p.bet);
+      App.addChips(-toCall);
+      p.bet += toCall;
+      this.pot += toCall;
+      SoundFX.play('chip');
+      App.toast(toCall === 0 ? 'Kamu Check.' : `Kamu Call (+${toCall}).`, 'info');
+    } else if (type === 'raise') {
+      const totalNeeded = (this.currentBet - p.bet) + raiseAmt;
+      const actual = Math.min(App.state.chips, totalNeeded);
+      if (actual <= 0) {
+        this.humanAction('call');
+        return;
+      }
+      App.addChips(-actual);
+      p.bet += actual;
+      this.pot += actual;
+      if (p.bet > this.currentBet) {
+        this.currentBet = p.bet;
+        this.actedCount = 0; // Reset hitungan giliran karena ada kenaikan taruhan
+      }
+      SoundFX.play('chip');
+      App.toast(`Kamu Raise! Taruhan meja sekarang ${this.currentBet}.`, 'success');
+    }
+
+    this.actedCount++;
+    this.advancePokerTurn();
+  },
+
+  advancePokerTurn() {
+    const activePlayers = this.players.filter(p => !p.folded);
+    if (activePlayers.length === 1) {
+      this.finishShowdown(activePlayers[0]);
+      return;
+    }
+
+    // Cek apakah semua pemain aktif sudah bertindak dan menyamakan taruhan
+    const allMatched = activePlayers.every(p => p.bet === this.currentBet || (p.isHuman && App.state.chips === 0));
+    if (allMatched && this.actedCount >= activePlayers.length) {
+      this.nextStreet();
+      return;
+    }
+
+    // Cari pemain berikutnya yang belum fold
+    do {
+      this.turn = (this.turn + 1) % 4;
+    } while (this.players[this.turn].folded);
+
+    this.render();
+    if (!this.players[this.turn].isHuman) {
+      this.timer = setTimeout(() => this.botDecision(), 850);
+    }
+  },
+
+  botDecision() {
+    const p = this.players[this.turn];
+    const toCall = this.currentBet - p.bet;
+    const strength = this.estimateHandStrength(p.hand, this.community);
+
+    if (toCall > 0 && strength < 0.28 && Math.random() < 0.65) {
+      p.folded = true;
+      App.toast(`${p.name} Fold.`, 'info');
+    } else if (strength > 0.72 && toCall === 0 && Math.random() < 0.5) {
+      const raise = 200;
+      p.bet += raise;
+      this.pot += raise;
+      this.currentBet = p.bet;
+      this.actedCount = 0;
+      SoundFX.play('chip');
+      App.toast(`${p.name} Raise +${raise}!`, 'warn');
+    } else {
+      p.bet += toCall;
+      this.pot += toCall;
+      SoundFX.play('chip');
+      App.toast(toCall === 0 ? `${p.name} Check.` : `${p.name} Call +${toCall}.`, 'info');
+    }
+
+    this.actedCount++;
+    this.advancePokerTurn();
+  },
+
+  nextStreet() {
+    this.actedCount = 0;
+    this.turn = 0;
+    while (this.players[this.turn].folded) this.turn = (this.turn + 1) % 4;
+
+    if (this.stage === 'preflop') {
+      this.stage = 'flop';
+      this.community.push(this.deck.pop(), this.deck.pop(), this.deck.pop());
+      SoundFX.play('card');
+    } else if (this.stage === 'flop') {
+      this.stage = 'turn';
+      this.community.push(this.deck.pop());
+      SoundFX.play('card');
+    } else if (this.stage === 'turn') {
+      this.stage = 'river';
+      this.community.push(this.deck.pop());
+      SoundFX.play('card');
+    } else {
+      this.finishShowdown();
+      return;
+    }
+
+    this.render();
+    if (!this.players[this.turn].isHuman) {
+      this.timer = setTimeout(() => this.botDecision(), 850);
+    }
+  },
+
+  estimateHandStrength(hand, comm) {
+    const all = [...hand, ...comm];
+    const evalRes = this.evaluate7Cards(all);
+    return Math.min(1, (evalRes.rank * 0.14) + (evalRes.high / 14) * 0.25);
+  },
+
+  // Evaluasi kombinasi Poker (High Card hingga Straight Flush)
+  evaluate7Cards(cards) {
+    const counts = {};
+    const suitCounts = {};
+    const ranks = [];
+    for (const c of cards) {
+      counts[c.rank] = (counts[c.rank] || 0) + 1;
+      suitCounts[c.suit] = (suitCounts[c.suit] || 0) + 1;
+      ranks.push(c.rank);
+    }
+    const uniqueRanks = [...new Set(ranks)].sort((a, b) => b - a);
+    const freq = Object.entries(counts).map(([r, cnt]) => ({ r: Number(r), cnt })).sort((a, b) => b.cnt - a.cnt || b.r - a.r);
+
+    // Cek Flush
+    const flushSuit = Object.keys(suitCounts).find(s => suitCounts[s] >= 5);
+    // Cek Straight
+    let straightHigh = 0;
+    const straights = [...uniqueRanks];
+    if (straights.includes(14)) straights.push(1);
+    for (let i = 0; i <= straights.length - 5; i++) {
+      if (straights[i] - straights[i + 4] === 4) {
+        straightHigh = straights[i];
+        break;
+      }
+    }
+
+    if (flushSuit && straightHigh) return { rank: 8, name: 'Straight Flush', high: straightHigh };
+    if (freq[0].cnt === 4) return { rank: 7, name: 'Four of a Kind', high: freq[0].r };
+    if (freq[0].cnt === 3 && freq[1] && freq[1].cnt >= 2) return { rank: 6, name: 'Full House', high: freq[0].r };
+    if (flushSuit) return { rank: 5, name: 'Flush', high: uniqueRanks[0] };
+    if (straightHigh) return { rank: 4, name: 'Straight', high: straightHigh };
+    if (freq[0].cnt === 3) return { rank: 3, name: 'Three of a Kind', high: freq[0].r };
+    if (freq[0].cnt === 2 && freq[1] && freq[1].cnt === 2) return { rank: 2, name: 'Two Pair', high: freq[0].r };
+    if (freq[0].cnt === 2) return { rank: 1, name: 'One Pair', high: freq[0].r };
+    return { rank: 0, name: 'High Card', high: uniqueRanks[0] };
+  },
+
+  finishShowdown(forcedWinner = null) {
+    this.stage = 'showdown';
+    while (this.community.length < 5 && !forcedWinner) {
+      this.community.push(this.deck.pop());
+    }
+
+    let winner = forcedWinner;
+    let summary = [];
+
+    if (!winner) {
+      const contenders = this.players.filter(p => !p.folded).map(p => {
+        const res = this.evaluate7Cards([...p.hand, ...this.community]);
+        return { player: p, eval: res, score: res.rank * 100 + res.high };
+      });
+      contenders.sort((a, b) => b.score - a.score);
+      winner = contenders[0].player;
+      summary = contenders;
+    }
+
+    this.render();
+
+    if (winner.isHuman) {
+      App.recordWin('poker', this.pot);
+    } else {
+      SoundFX.play('error');
+    }
+
+    const listHtml = summary.length > 0
+      ? `<div class="mt-2 bg-slate-800 rounded-xl p-3 space-y-1 text-xs">
+          ${summary.map(s => `<div class="flex justify-between"><span>${s.player.name}</span><strong class="text-amber-300">${s.eval.name}</strong></div>`).join('')}
+         </div>`
+      : `<p class="text-xs text-slate-300 mt-1">Semua lawan melakukan Fold.</p>`;
+
+    setTimeout(() => {
+      App.showModal(
+        winner.isHuman ? '🏆 KAMU MENANG POT POKER!' : `Pemenang: ${winner.name}`,
+        `<p><strong>${winner.name}</strong> memenangkan Pot sebesar <strong class="text-amber-300">${this.pot.toLocaleString('id-ID')} Chip</strong>!</p>${listHtml}`,
+        `<button onclick="App.closeModal(); PokerGame.start();" class="bg-emerald-600 hover:bg-emerald-500 text-white font-bold px-4 py-2 rounded-xl text-sm">Ronde Baru</button>`
+      );
+    }, 600);
+  },
+
+  render() {
+    const stage = document.getElementById('game-stage');
+    const human = this.players[0];
+    const toCall = Math.max(0, this.currentBet - human.bet);
+    const myEval = this.evaluate7Cards([...human.hand, ...this.community]);
+
+    const renderBotSeat = (idx) => {
+      const p = this.players[idx];
+      const isTurn = this.turn === idx && this.stage !== 'showdown';
+      return `
+        <div class="bg-slate-950/80 border ${isTurn ? 'border-amber-400 ring-2 ring-amber-400/50' : 'border-slate-700/80'} rounded-xl p-2.5 flex flex-col items-center ${p.folded ? 'opacity-45' : ''}">
+          <div class="text-xs font-extrabold text-white mb-1">${p.name}</div>
+          <div class="flex gap-1 mb-1">
+            ${this.stage === 'showdown' && !p.folded
+              ? p.hand.map(c => CardDeckHelper.renderCardHTML(c, { small: true })).join('')
+              : `${CardDeckHelper.renderBackHTML(true)}${CardDeckHelper.renderBackHTML(true)}`
+            }
+          </div>
+          <div class="text-[11px] font-bold ${p.folded ? 'text-rose-400' : 'text-amber-300'}">
+            ${p.folded ? 'FOLD' : `Taruhan: ${p.bet}`}
+          </div>
+        </div>
+      `;
+    };
+
+    stage.innerHTML = `
+      <div class="flex-1 flex flex-col justify-between gap-3">
+        <!-- 3 Bot -->
+        <div class="grid grid-cols-3 gap-2">
+          ${renderBotSeat(1)}
+          ${renderBotSeat(2)}
+          ${renderBotSeat(3)}
+        </div>
+
+        <!-- Meja Tengah: Pot & 5 Community Cards -->
+        <div class="flex-1 flex flex-col items-center justify-center my-auto py-2">
+          <div class="bg-slate-950/85 border border-amber-500/50 px-5 py-2 rounded-2xl shadow-lg mb-3 text-center">
+            <div class="text-[10px] uppercase tracking-wider text-amber-300 font-bold">Total Pot Meja (${this.stage.toUpperCase()})</div>
+            <div class="text-xl sm:text-2xl font-black text-white">🪙 ${this.pot.toLocaleString('id-ID')}</div>
+          </div>
+
+          <div class="flex items-center justify-center gap-1.5 sm:gap-2.5 min-h-[90px]">
+            ${[0, 1, 2, 3, 4].map(i => {
+              if (this.community[i]) {
+                return CardDeckHelper.renderCardHTML(this.community[i], { small: false });
+              }
+              return `<div class="w-14 h-20 sm:w-16 sm:h-24 rounded-xl border-2 border-dashed border-emerald-500/40 bg-emerald-950/40 flex items-center justify-center text-emerald-500/40 text-xs font-bold">?</div>`;
+            }).join('')}
+          </div>
+        </div>
+
+        <!-- Area Pemain & Tombol Aksi -->
+        <div class="bg-slate-950/85 border border-slate-800 rounded-2xl p-3">
+          <div class="flex flex-col sm:flex-row items-center justify-between gap-3">
+            <!-- Kartu Tangan -->
+            <div class="flex items-center gap-3">
+              <div class="flex gap-2">
+                ${human.hand.map(c => CardDeckHelper.renderCardHTML(c)).join('')}
+              </div>
+              <div>
+                <div class="text-xs text-slate-400 font-semibold">Kombinasi Saat Ini:</div>
+                <div class="text-sm sm:text-base font-extrabold text-amber-300">${myEval.name}</div>
+                <div class="text-xs text-emerald-400 font-bold">Taruhanmu: ${human.bet}</div>
+              </div>
+            </div>
+
+            <!-- Tombol Kontrol Taruhan -->
+            <div class="flex flex-wrap items-center justify-center gap-2">
+              ${(this.turn === 0 && !human.folded && this.stage !== 'showdown') ? `
+                <button onclick="PokerGame.humanAction('fold')" class="bg-rose-600 hover:bg-rose-500 text-white font-extrabold text-xs sm:text-sm px-4 py-2.5 rounded-xl shadow active:scale-95 transition">Fold</button>
+                <button onclick="PokerGame.humanAction('call')" class="bg-sky-600 hover:bg-sky-500 text-white font-extrabold text-xs sm:text-sm px-4 py-2.5 rounded-xl shadow active:scale-95 transition">
+                  ${toCall === 0 ? 'Check' : `Call (${toCall})`}
+                </button>
+                <button onclick="PokerGame.humanAction('raise', 250)" class="bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold text-xs sm:text-sm px-4 py-2.5 rounded-xl shadow active:scale-95 transition">Raise +250</button>
+              ` : `
+                <button onclick="PokerGame.start()" class="bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs sm:text-sm px-4 py-2.5 rounded-xl">Ronde Baru</button>
+              `}
+            </div>
+          </div>
+        </div>
+      </div>
+    `;
+  }
+};
+
+
+/* ============================================================================
+   GAME 4: REMI INDONESIA / CANGKULAN (4 PEMAIN: ANDA + 3 BOT AI)
+   ============================================================================ */
+const RemiGame = {
+  deck: [],
+  discard: [],
+  hands: [[], [], [], []],
+  melds: [[], [], [], []], // Kombinasi yang sudah diturunkan masing-masing pemain
+  botNames: ['Anda', 'Bot Hendra', 'Bot Maya', 'Bot Joko'],
+  turn: 0,
+  hasDrawn: false,
+  selectedIds: [],
+  timer: null,
+  isOver: false,
+
+  cleanup() {
+    if (this.timer) clearTimeout(this.timer);
+    this.timer = null;
+  },
+
+  start() {
+    this.cleanup();
+    this.isOver = false;
+    this.deck = CardDeckHelper.createDeck();
+    this.hands = [[], [], [], []];
+    this.melds = [[], [], [], []];
+    this.selectedIds = [];
+    this.turn = 0;
+    this.hasDrawn = false;
+
+    for (let p = 0; p < 4; p++) {
+      for (let i = 0; i < 7; i++) {
+        this.hands[p].push(this.deck.pop());
+      }
+      this.sortHand(p);
+    }
+    this.discard = [this.deck.pop()];
+    this.render();
+  },
+
+  sortHand(p) {
+    const suitOrder = { spades: 0, hearts: 1, clubs: 2, diamonds: 3 };
+    this.hands[p].sort((a, b) => suitOrder[a.suit] - suitOrder[b.suit] || a.rank - b.rank);
+  },
+
+  toggleSelect(cardId) {
+    if (this.isOver || this.turn !== 0) return;
+    const idx = this.selectedIds.indexOf(cardId);
+    if (idx > -1) this.selectedIds.splice(idx, 1);
+    else this.selectedIds.push(cardId);
+    this.render();
+  },
+
+  drawDeck() {
+    if (this.isOver || this.turn !== 0 || this.hasDrawn) return;
+    if (this.deck.length === 0) {
+      const top = this.discard.pop();
+      this.deck = CardDeckHelper.shuffle(this.discard);
+      this.discard = [top];
+    }
+    this.hands[0].push(this.deck.pop());
+    this.sortHand(0);
+    this.hasDrawn = true;
+    SoundFX.play('card');
+    App.toast('Mengambil 1 kartu dari dek tertutup.', 'info');
+    this.render();
+  },
+
+  drawDiscard() {
+    if (this.isOver || this.turn !== 0 || this.hasDrawn || this.discard.length === 0) return;
+    this.hands[0].push(this.discard.pop());
+    this.sortHand(0);
+    this.hasDrawn = true;
+    SoundFX.play('card');
+    App.toast('Mengambil kartu dari tumpukan buangan.', 'info');
+    this.render();
+  },
+
+  isValidMeld(cards) {
+    if (cards.length < 3) return false;
+    // Cek SET (angka sama, kembang berbeda)
+    const sameRank = cards.every(c => c.rank === cards[0].rank);
+    const uniqueSuits = new Set(cards.map(c => c.suit)).size === cards.length;
+    if (sameRank && uniqueSuits) return true;
+
+    // Cek SERI / RUN (kembang sama, angka berurutan)
+    const sameSuit = cards.every(c => c.suit === cards[0].suit);
+    if (sameSuit) {
+      const sorted = [...cards].sort((a, b) => a.rank - b.rank);
+      let consecutive = true;
+      for (let i = 1; i < sorted.length; i++) {
+        if (sorted[i].rank !== sorted[i - 1].rank + 1) {
+          consecutive = false;
+          break;
+        }
+      }
+      if (consecutive) return true;
+    }
+    return false;
+  },
+
+  layDownMeld() {
+    if (this.isOver || this.turn !== 0) return;
+    if (!this.hasDrawn) {
+      App.toast('Ambil kartu dulu sebelum menurunkan kombinasi!', 'warn');
+      return;
+    }
+    const chosen = this.hands[0].filter(c => this.selectedIds.includes(c.id));
+    if (!this.isValidMeld(chosen)) {
+      SoundFX.play('error');
+      App.toast('Pilihan bukan kombinasi valid! Pilih 3+ kartu angka sama (Set) atau urut 1 kembang (Seri).', 'error');
+      return;
+    }
+
+    this.melds[0].push(chosen);
+    this.hands[0] = this.hands[0].filter(c => !this.selectedIds.includes(c.id));
+    this.selectedIds = [];
+    SoundFX.play('win');
+    App.toast('Berhasil menurunkan kombinasi ke meja! (+150 Poin)', 'success');
+
+    if (this.hands[0].length === 0) {
+      this.finishRemi(0);
+      return;
+    }
+    this.render();
+  },
+
+  discardCard() {
+    if (this.isOver || this.turn !== 0) return;
+    if (!this.hasDrawn) {
+      App.toast('Ambil 1 kartu dulu dari dek atau buangan!', 'warn');
+      return;
+    }
+    if (this.selectedIds.length !== 1) {
+      App.toast('Pilih tepat 1 kartu untuk dibuang!', 'warn');
+      return;
+    }
+
+    const cardIdx = this.hands[0].findIndex(c => c.id === this.selectedIds[0]);
+    const [removed] = this.hands[0].splice(cardIdx, 1);
+    this.discard.push(removed);
+    this.selectedIds = [];
+    this.hasDrawn = false;
+    SoundFX.play('card');
+
+    if (this.hands[0].length === 0) {
+      this.finishRemi(0);
+      return;
+    }
+
+    this.nextTurn();
+  },
+
+  nextTurn() {
+    this.turn = (this.turn + 1) % 4;
+    this.render();
+    if (!this.isOver && this.turn !== 0) {
+      this.timer = setTimeout(() => this.botMove(), 950);
+    }
+  },
+
+  botMove() {
+    if (this.isOver || this.turn === 0) return;
+    const p = this.turn;
+    // Ambil dari dek
+    if (this.deck.length === 0) {
+      const top = this.discard.pop();
+      this.deck = CardDeckHelper.shuffle(this.discard);
+      this.discard = [top];
+    }
+    this.hands[p].push(this.deck.pop());
+    this.sortHand(p);
+
+    // Cari apakah bot punya kombinasi Set 3 kartu
+    const byRank = {};
+    this.hands[p].forEach(c => {
+      byRank[c.rank] = byRank[c.rank] || [];
+      byRank[c.rank].push(c);
+    });
+    for (const r in byRank) {
+      if (byRank[r].length >= 3) {
+        const meldCards = byRank[r].slice(0, 3);
+        this.melds[p].push(meldCards);
+        const ids = meldCards.map(c => c.id);
+        this.hands[p] = this.hands[p].filter(c => !ids.includes(c.id));
+        App.toast(`${this.botNames[p]} menurunkan kombinasi Set!`, 'info');
+        break;
+      }
+    }
+
+    if (this.hands[p].length === 0) {
+      this.finishRemi(p);
+      return;
+    }
+
+    // Buang 1 kartu tertinggi yang tidak berpasangan
+    const discardIdx = this.hands[p].length - 1;
+    const [out] = this.hands[p].splice(discardIdx, 1);
+    this.discard.push(out);
+    SoundFX.play('card');
+
+    if (this.hands[p].length === 0) {
+      this.finishRemi(p);
+      return;
+    }
+
+    this.nextTurn();
+  },
+
+  finishRemi(winnerIdx) {
+    this.isOver = true;
+    this.render();
+    if (winnerIdx === 0) {
+      App.recordWin('remi', 800);
+      App.showModal('🎉 MENANG REMI / CANGKULAN!', `<p>Luar biasa! Kamu berhasil menutup permainan Remi lebih dulu dan meraih <strong>+800 Chip</strong>.</p>`, `<button onclick="App.closeModal(); RemiGame.start();" class="bg-emerald-600 hover:bg-emerald-500 text-white font-bold px-4 py-2 rounded-xl text-sm">Main Lagi</button>`);
+    } else {
+      SoundFX.play('error');
+      App.showModal('Permainan Selesai', `<p><strong>${this.botNames[winnerIdx]}</strong> berhasil menghabiskan kartunya lebih dulu!</p>`, `<button onclick="App.closeModal(); RemiGame.start();" class="bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold px-4 py-2 rounded-xl text-sm">Coba Lagi</button>`);
+    }
+  },
+
+  render() {
+    const stage = document.getElementById('game-stage');
+    const topDiscard = this.discard[this.discard.length - 1];
+
+    stage.innerHTML = `
+      <div class="flex-1 flex flex-col justify-between gap-3">
+        <!-- Info 3 Bot -->
+        <div class="grid grid-cols-3 gap-2">
+          ${[1, 2, 3].map(idx => `
+            <div class="bg-slate-950/75 border ${this.turn === idx ? 'border-amber-400 ring-2 ring-amber-400/50' : 'border-slate-700/70'} rounded-xl px-3 py-2 flex items-center justify-between">
+              <div>
+                <div class="text-xs font-bold text-white">${this.botNames[idx]}</div>
+                <div class="text-[10px] text-emerald-300">${this.hands[idx].length} kartu • ${this.melds[idx].length} set</div>
+              </div>
+              <span class="text-base">🤖</span>
+            </div>
+          `).join('')}
+        </div>
+
+        <!-- Meja Tengah: Dek, Buangan & Kombinasi Turun -->
+        <div class="flex-1 flex flex-col items-center justify-center my-auto py-2 gap-3">
+          <div class="flex items-center gap-6">
+            <!-- Dek Tertutup -->
+            <div onclick="RemiGame.drawDeck()" class="cursor-pointer group flex flex-col items-center">
+              <div class="w-16 h-24 sm:w-20 sm:h-28 rounded-xl bg-gradient-to-br from-sky-700 to-indigo-900 border-2 border-white shadow-xl flex items-center justify-center group-hover:scale-105 transition ${this.turn === 0 && !this.hasDrawn ? 'ring-4 ring-amber-400 animate-pulse' : ''}">
+                <span class="text-white font-black text-xs">DEK (${this.deck.length})</span>
+              </div>
+              <span class="text-[11px] font-bold text-amber-300 mt-1">Ambil Dek</span>
+            </div>
+
+            <!-- Tumpukan Buangan -->
+            <div onclick="RemiGame.drawDiscard()" class="cursor-pointer group flex flex-col items-center">
+              ${topDiscard
+                ? CardDeckHelper.renderCardHTML(topDiscard, { playable: this.turn === 0 && !this.hasDrawn })
+                : `<div class="w-16 h-24 rounded-xl border-2 border-dashed border-slate-500 flex items-center justify-center text-xs text-slate-400">Kosong</div>`
+              }
+              <span class="text-[11px] font-bold text-slate-200 mt-1">Buangan</span>
+            </div>
+          </div>
+
+          <!-- Area Meld (Kartu yang sudah diturunkan) -->
+          ${this.melds[0].length > 0 ? `
+            <div class="bg-emerald-950/70 border border-emerald-700/60 rounded-xl px-3 py-2 flex flex-wrap items-center gap-3 max-w-full">
+              <span class="text-[11px] font-bold text-emerald-300">Kombinasi Turun Kamu:</span>
+              ${this.melds[0].map(group => `
+                <div class="flex -space-x-3">
+                  ${group.map(c => CardDeckHelper.renderCardHTML(c, { small: true })).join('')}
+                </div>
+              `).join('')}
+            </div>
+          ` : ''}
+
+          <div class="text-xs font-extrabold text-amber-300">
+            ${this.turn !== 0
+              ? `⏳ Giliran ${this.botNames[this.turn]}...`
+              : (!this.hasDrawn ? '👉 Langkah 1: Klik Dek atau Kartu Buangan untuk mengambil 1 kartu.' : '👉 Langkah 2: Turunkan kombinasi (opsional) atau pilih 1 kartu lalu klik Buang.')}
+          </div>
+        </div>
+
+        <!-- Tangan Anda -->
+        <div class="bg-slate-950/85 border border-slate-800 rounded-2xl p-3">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+            <span class="text-xs font-bold text-white">Kartu Kamu (${this.hands[0].length})</span>
+            <div class="flex flex-wrap gap-2">
+              <button onclick="RemiGame.layDownMeld()" class="bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs px-3 py-1.5 rounded-xl shadow active:scale-95 transition">
+                ⬇️ Turunkan Kombinasi (${this.selectedIds.length})
+              </button>
+              <button onclick="RemiGame.discardCard()" class="bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold text-xs px-3.5 py-1.5 rounded-xl shadow active:scale-95 transition">
+                🗑️ Buang Kartu
+              </button>
+              <button onclick="RemiGame.start()" class="bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold text-xs px-3 py-1.5 rounded-xl">Ulang</button>
+            </div>
+          </div>
+
+          <div class="flex items-center gap-2 overflow-x-auto pb-2 pt-4 px-1 hand-scroll">
+            ${this.hands[0].map(c => CardDeckHelper.renderCardHTML(c, {
+              selected: this.selectedIds.includes(c.id),
+              playable: this.turn === 0,
+              onclick: `RemiGame.toggleSelect(${c.id})`
+            })).join('')}
+          </div>
+        </div>
+      </div>
+    `;
+  }
+};
+
+
+/* ============================================================================
+   GAME 5: MAHJONG SOLITAIRE (PUZZLE BERTUMPUK + HINT & SHUFFLE)
+   ============================================================================ */
+const MahjongGame = {
+  tiles: [], // { id, sym, label, color, x, y, z, removed }
+  selectedId: null,
+  hintIds: [],
+  score: 0,
+
+  symbols: [
+    { sym: '🀄', label: 'Naga Merah', color: 'text-rose-600' },
+    { sym: '🀅', label: 'Naga Hijau', color: 'text-emerald-600' },
+    { sym: '🀆', label: 'Naga Putih', color: 'text-blue-600' },
+    { sym: '🀀', label: 'Angin Timur', color: 'text-slate-900' },
+    { sym: '🀁', label: 'Angin Selatan', color: 'text-slate-900' },
+    { sym: '🀂', label: 'Angin Barat', color: 'text-slate-900' },
+    { sym: '🀃', label: 'Angin Utara', color: 'text-slate-900' },
+    { sym: '🀇', label: '1 Karakter', color: 'text-rose-700' },
+    { sym: '🀉', label: '3 Karakter', color: 'text-rose-700' },
+    { sym: '🀍', label: '7 Karakter', color: 'text-rose-700' },
+    { sym: '🀏', label: '9 Karakter', color: 'text-rose-700' },
+    { sym: '🀐', label: '1 Bambu', color: 'text-emerald-700' },
+    { sym: '🀔', label: '5 Bambu', color: 'text-emerald-700' },
+    { sym: '🀘', label: '9 Bambu', color: 'text-emerald-700' },
+    { sym: '🀙', label: '1 Lingkaran', color: 'text-indigo-700' },
+    { sym: '🀝', label: '5 Lingkaran', color: 'text-indigo-700' },
+    { sym: '🀡', label: '9 Lingkaran', color: 'text-indigo-700' },
+    { sym: '🌸', label: 'Bunga Sakura', color: 'text-pink-600' }
+  ],
+
+  cleanup() {
+    this.selectedId = null;
+    this.hintIds = [];
+  },
+
+  start() {
+    this.cleanup();
+    this.score = 0;
+
+    // Bangun layout piramida klasik (total 56 ubin = 28 pasang agar pas di HP & Laptop)
+    const coords = [];
+    // Lapisan 0 (Dasar: 6 baris x 6 kolom = 36 ubin)
+    for (let r = 0; r < 6; r++) {
+      for (let c = 0; c < 6; c++) {
+        coords.push({ x: c, y: r, z: 0 });
+      }
+    }
+    // Lapisan 1 (Tengah: 4 baris x 4 kolom = 16 ubin)
+    for (let r = 1; r < 5; r++) {
+      for (let c = 1; c < 5; c++) {
+        coords.push({ x: c, y: r, z: 1 });
+      }
+    }
+    // Lapisan 2 (Puncak: 2 baris x 2 kolom = 4 ubin)
+    for (let r = 2; r < 4; r++) {
+      for (let c = 2; c < 4; c++) {
+        coords.push({ x: c, y: r, z: 2 });
+      }
+    }
+
+    // Buat 28 pasang simbol
+    const pairPool = [];
+    for (let i = 0; i < coords.length / 2; i++) {
+      const item = this.symbols[i % this.symbols.length];
+      pairPool.push(item, item);
+    }
+    const shuffled = CardDeckHelper.shuffle(pairPool);
+
+    this.tiles = coords.map((pos, idx) => ({
+      id: idx + 1,
+      ...shuffled[idx],
+      x: pos.x,
+      y: pos.y,
+      z: pos.z,
+      removed: false
+    }));
+
+    this.render();
+  },
+
+  isFree(tile) {
+    if (tile.removed) return false;
+    const active = this.tiles.filter(t => !t.removed && t.id !== tile.id);
+
+    // 1. Tertindih ubin tepat di atasnya (z + 1)
+    const blockedTop = active.some(t => t.z === tile.z + 1 && t.x === tile.x && t.y === tile.y);
+    if (blockedTop) return false;
+
+    // 2. Terjepit kiri dan kanan pada lapisan z yang sama
+    const blockedLeft = active.some(t => t.z === tile.z && t.y === tile.y && t.x === tile.x - 1);
+    const blockedRight = active.some(t => t.z === tile.z && t.y === tile.y && t.x === tile.x + 1);
+    return !(blockedLeft && blockedRight);
+  },
+
+  selectTile(id) {
+    const tile = this.tiles.find(t => t.id === id);
+    if (!tile || tile.removed) return;
+
+    if (!this.isFree(tile)) {
+      SoundFX.play('error');
+      App.toast('Ubin ini terkunci! Buka ubin di atas atau sampingnya dulu.', 'warn');
+      return;
+    }
+
+    this.hintIds = [];
+    if (this.selectedId === id) {
+      this.selectedId = null;
+      this.render();
+      return;
+    }
+
+    if (this.selectedId === null) {
+      this.selectedId = id;
+      SoundFX.play('card');
+      this.render();
+    } else {
+      const first = this.tiles.find(t => t.id === this.selectedId);
+      if (first && first.sym === tile.sym) {
+        // Cocok!
+        first.removed = true;
+        tile.removed = true;
+        this.selectedId = null;
+        this.score += 100;
+        SoundFX.play('win');
+        this.render();
+
+        const remaining = this.tiles.filter(t => !t.removed);
+        if (remaining.length === 0) {
+          App.recordWin('mahjong', 650);
+          App.showModal('🎉 MAHJONG SOLITAIRE SELESAI!', `<p>Hebat! Kamu membersihkan seluruh papan Mahjong dengan skor <strong>${this.score}</strong> dan meraih hadiah <strong>+650 Chip</strong>.</p>`, `<button onclick="App.closeModal(); MahjongGame.start();" class="bg-emerald-600 hover:bg-emerald-500 text-white font-bold px-4 py-2 rounded-xl text-sm">Main Lagi</button>`);
+        }
+      } else {
+        // Tidak cocok, ganti seleksi ke ubin baru
+        this.selectedId = id;
+        SoundFX.play('card');
+        this.render();
+      }
+    }
+  },
+
+  findHint() {
+    const freeTiles = this.tiles.filter(t => this.isFree(t));
+    for (let i = 0; i < freeTiles.length; i++) {
+      for (let j = i + 1; j < freeTiles.length; j++) {
+        if (freeTiles[i].sym === freeTiles[j].sym) {
+          this.hintIds = [freeTiles[i].id, freeTiles[j].id];
+          SoundFX.play('chip');
+          App.toast(`Petunjuk: Cocokkan sepasang ${freeTiles[i].label}!`, 'info');
+          this.render();
+          return;
+        }
+      }
+    }
+    App.toast('Tidak ada pasangan bebas tersisa! Klik tombol Acak Ulang.', 'warn');
+  },
+
+  shuffleRemaining() {
+    const remaining = this.tiles.filter(t => !t.removed);
+    if (remaining.length === 0) return;
+    const pool = CardDeckHelper.shuffle(remaining.map(t => ({ sym: t.sym, label: t.label, color: t.color })));
+    remaining.forEach((t, idx) => {
+      t.sym = pool[idx].sym;
+      t.label = pool[idx].label;
+      t.color = pool[idx].color;
+    });
+    this.selectedId = null;
+    this.hintIds = [];
+    SoundFX.play('card');
+    App.toast('Ubin yang tersisa berhasil diacak ulang!', 'success');
+    this.render();
+  },
+
+  render() {
+    const stage = document.getElementById('game-stage');
+    const remainingCount = this.tiles.filter(t => !t.removed).length;
+
+    // Urutkan render berdasarkan z lalu y lalu x agar tumpukan 3D rapi
+    const sorted = [...this.tiles].filter(t => !t.removed).sort((a, b) => a.z - b.z || a.y - b.y || a.x - b.x);
+
+    stage.innerHTML = `
+      <div class="flex-1 flex flex-col justify-between gap-3">
+        <!-- Toolbar Atas -->
+        <div class="bg-slate-950/80 border border-slate-800 rounded-2xl p-3 flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center gap-4 text-xs sm:text-sm">
+            <div>Sisa Ubin: <strong class="text-amber-300">${remainingCount}</strong></div>
+            <div>Skor: <strong class="text-emerald-400">${this.score}</strong></div>
+          </div>
+          <div class="flex items-center gap-2">
+            <button onclick="MahjongGame.findHint()" class="bg-sky-600 hover:bg-sky-500 text-white font-bold text-xs px-3 py-1.5 rounded-xl shadow active:scale-95 transition">💡 Petunjuk</button>
+            <button onclick="MahjongGame.shuffleRemaining()" class="bg-purple-600 hover:bg-purple-500 text-white font-bold text-xs px-3 py-1.5 rounded-xl shadow active:scale-95 transition">🔀 Acak Ulang</button>
+            <button onclick="MahjongGame.start()" class="bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold text-xs px-3 py-1.5 rounded-xl">Baru</button>
+          </div>
+        </div>
+
+        <!-- Papan Piramida Mahjong -->
+        <div class="flex-1 flex items-center justify-center overflow-auto py-4">
+          <div class="relative" style="width: 330px; height: 420px;">
+            ${sorted.map(t => {
+              const free = this.isFree(t);
+              const isSelected = this.selectedId === t.id;
+              const isHinted = this.hintIds.includes(t.id);
+              const leftPx = t.x * 52 - (t.z * 5);
+              const topPx = t.y * 66 - (t.z * 6);
+              const zIndex = (t.z + 1) * 10 + t.y;
+
+              return `
+                <div onclick="MahjongGame.selectTile(${t.id})"
+                     style="left: ${leftPx}px; top: ${topPx}px; z-index: ${zIndex}; width: 50px; height: 64px;"
+                     class="mahjong-tile absolute rounded-lg flex flex-col items-center justify-center cursor-pointer select-none ${free ? 'free' : 'blocked'} ${isSelected ? 'selected' : ''} ${isHinted ? 'hinted' : ''}">
+                  <span class="text-2xl sm:text-3xl leading-none ${t.color}">${t.sym}</span>
+                  <span class="text-[8px] font-bold text-slate-500 mt-0.5 truncate max-w-[44px]">${t.label.split(' ')[0]}</span>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        </div>
+
+        <div class="text-center text-[11px] text-emerald-200/80">
+          Pilih 2 ubin bercahaya (bebas) yang bergambar sama untuk menghilangkannya dari tumpukan.
+        </div>
+      </div>
+    `;
+  }
+};
+
+// Inisialisasi aplikasi saat halaman dimuat
+window.addEventListener('DOMContentLoaded', () => {
+  App.init();
+});
+</script>
+</body>
+</html>
